@@ -17,9 +17,9 @@ const atkinson = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  title: "Portal Ulasan Pengalaman Magang Mahasiswa | JTI Polinema",
+  title: "InternView — Portal Ulasan Pengalaman Magang Mahasiswa | JTI Polinema",
   description:
-    "Sistem Pengumpulan Ulasan Pengalaman Magang Mahasiswa Jurusan Teknologi Informasi Politeknik Negeri Malang untuk Dataset Analisis Sentimen.",
+    "Platform evaluasi dan ulasan pengalaman magang mahasiswa Jurusan Teknologi Informasi Politeknik Negeri Malang.",
 };
 
 export default function RootLayout({

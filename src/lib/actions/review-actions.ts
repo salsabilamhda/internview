@@ -127,7 +127,7 @@ export async function updateGoldLabelAction(
 }
 
 // ==============================================================================
-// SERVER ACTION: Export Data CSV untuk Penelitian Skripsi (Google Colab)
+// SERVER ACTION: Export Data CSV Ulasan Magang
 // ==============================================================================
 export async function exportReviewsCsvAction(): Promise<ActionResult<{ csvString: string; filename: string }>> {
   try {

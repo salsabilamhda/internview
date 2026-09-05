@@ -4,8 +4,8 @@ import AdminDashboard from "@/components/AdminDashboard";
 import { getAllReviews } from "@/lib/data-service";
 
 export const metadata = {
-  title: "Admin Dashboard & Dataset Penelitian | JTI Polinema",
-  description: "Panel pengelolaan ulasan magang mahasiswa dan dataset penelitian analisis sentimen.",
+  title: "Admin Dashboard — InternView | JTI Polinema",
+  description: "Panel pengelolaan dan evaluasi ulasan magang mahasiswa Jurusan Teknologi Informasi Politeknik Negeri Malang.",
 };
 
 export default async function AdminPage() {

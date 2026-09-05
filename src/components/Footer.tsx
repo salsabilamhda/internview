@@ -14,7 +14,7 @@ export default function Footer() {
                 Jurusan Teknologi Informasi — Politeknik Negeri Malang
               </p>
               <p className="text-xs text-[#475569] font-body mt-0.5">
-                Sistem Pengumpulan Dataset Ulasan Pengalaman Magang untuk Analisis Sentimen Skripsi
+                Platform Ulasan dan Evaluasi Pengalaman Magang Mahasiswa
               </p>
             </div>
           </div>
@@ -22,7 +22,7 @@ export default function Footer() {
           <div className="flex items-center gap-2 text-xs text-[#475569] font-body max-w-md text-center md:text-right">
             <Shield className="h-4 w-4 text-[#3B82F6] shrink-0 hidden sm:block" />
             <span>
-              Data ulasan diperlakukan sebagai data penelitian terenkripsi. NIM hanya digunakan untuk verifikasi internal dan tidak pernah dipublikasikan.
+              Data ulasan dikelola secara aman dan terenkripsi. NIM hanya digunakan untuk validasi sistem dan tidak pernah dipublikasikan.
             </span>
           </div>
         </div>

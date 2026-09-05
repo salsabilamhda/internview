@@ -148,14 +148,14 @@ export default function AdminDashboard({ initialReviews }: AdminDashboardProps) 
               href="/"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Form Publik
+              <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Beranda
             </Link>
           </div>
           <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-[#0F172A]">
-            Panel Kelola Dataset Magang
+            Panel Kelola Ulasan Magang
           </h1>
           <p className="text-sm text-[#475569] font-body mt-0.5">
-            Pusat monitoring data, kurasi nama industri, anotasi gold test set, dan ekspor dataset skripsi.
+            Pusat monitoring, kurasi nama industri, dan evaluasi data ulasan pengalaman magang mahasiswa.
           </p>
         </div>
 
@@ -170,7 +170,7 @@ export default function AdminDashboard({ initialReviews }: AdminDashboardProps) 
             ) : (
               <Download className="h-4 w-4" />
             )}
-            <span>Export CSV Dataset (Colab)</span>
+            <span>Export Data Ulasan (CSV)</span>
           </button>
         </div>
       </div>

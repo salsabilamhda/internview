@@ -61,15 +61,15 @@ export default function SuksesPage() {
             </h1>
 
             <p className="mt-3 text-sm sm:text-base text-[#475569] font-body leading-relaxed">
-              Pengalaman berharga yang kamu bagikan telah berhasil dicatat untuk mendukung dataset evaluasi dan analisis sentimen skripsi JTI Polinema.
+              Pengalaman berharga yang kamu bagikan telah berhasil dicatat untuk mendukung evaluasi industri mitra dan referensi magang mahasiswa JTI Polinema.
             </p>
 
             <div className="mt-6 rounded-[18px] border border-[#BBF7D0] bg-[#DCFCE7]/70 p-4 text-xs text-[#16A34A] text-left flex items-start gap-3">
               <ShieldCheck className="h-5 w-5 text-[#16A34A] shrink-0 mt-0.5" />
               <div>
-                <span className="font-display font-bold text-sm text-[#14532D]">Privasimu Tetap Nomor Satu</span>
+                <span className="font-display font-bold text-sm text-[#14532D]">Privasimu Tetap Terjaga</span>
                 <p className="mt-0.5 text-xs text-[#166534] font-body">
-                  NIM kamu tersimpan aman sebagai identifier validasi internal dan tidak akan pernah ditampilkan pada laporan publik.
+                  NIM kamu tersimpan aman sebagai identifier validasi internal dan tidak akan pernah ditampilkan pada publik.
                 </p>
               </div>
             </div>
@@ -83,7 +83,7 @@ export default function SuksesPage() {
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
-                  href="/#form-ulasan"
+                  href="/review"
                   className="skylearn-btn-primary w-full sm:w-auto text-sm font-bold h-12 px-6"
                 >
                   <RotateCcw className="h-4 w-4" />
