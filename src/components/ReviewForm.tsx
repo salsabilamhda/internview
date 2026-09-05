@@ -8,16 +8,10 @@ import {
   Building2,
   Calendar,
   Briefcase,
-  Star,
-  MessageSquare,
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Info,
-  Sparkles,
-  Lock,
-  HeartHandshake,
 } from "lucide-react";
 
 interface ReviewFormProps {
@@ -26,13 +20,6 @@ interface ReviewFormProps {
   divisions: string[];
 }
 
-const RATING_LABELS: Record<number, { label: string; desc: string; color: string }> = {
-  1: { label: "Kurang Pas", desc: "Banyak hal yang belum sesuai harapan", color: "text-[#F87171]" },
-  2: { label: "Perlu Peningkatan", desc: "Pengalaman belajar masih banyak kendala", color: "text-[#D97706]" },
-  3: { label: "Cukup Baik", desc: "Standar, pengalaman berjalan berimbang", color: "text-[#FBBF24]" },
-  4: { label: "Puas & Bermanfaat", desc: "Lingkungan kerja dan bimbingan mendukung", color: "text-[#22C55E]" },
-  5: { label: "Sangat Berkesan!", desc: "Sangat direkomendasikan untuk mahasiswa lain", color: "text-[#3B82F6]" },
-};
 
 export default function ReviewForm({ industries, periods, divisions }: ReviewFormProps) {
   const router = useRouter();
@@ -43,7 +30,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   const [customIndustryName, setCustomIndustryName] = useState("");
   const [period, setPeriod] = useState(periods[2] || "Ganjil 2025/2026");
   const [division, setDivision] = useState("");
-  const [rating, setRating] = useState<number>(5);
+  const [rating, setRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [review, setReview] = useState("");
   const [consent, setConsent] = useState(false);
@@ -82,6 +69,10 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
     }
     if (!division) {
       setErrorMessage("Pilih divisi atau bidang kerja yang kamu jalani selama magang.");
+      return;
+    }
+    if (rating === 0) {
+      setErrorMessage("Silakan pilih rating bintang terlebih dahulu.");
       return;
     }
     if (!isReviewLengthValid) {
@@ -124,54 +115,32 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-7">
-      {/* 1. Banner Jaminan Privasi 100% Anonim (Skylearn Sky-Soft & Rounded 20px) */}
-      <div className="relative overflow-hidden rounded-[20px] border border-[#BFDBFE] bg-[#DBEAFE]/70 p-6 shadow-xs">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#3B82F6] text-white shadow-md shadow-[#3B82F6]/25">
-            <Lock className="h-6 w-6" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-display font-bold text-[#0F172A]">
-                Jaminan 100% Anonim & Rahasia
-              </h3>
-              <span className="skylearn-pill bg-white text-[#1D4ED8] text-xs font-bold border border-[#BFDBFE]">
-                Privasi Terlindungi
-              </span>
-            </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#475569] font-body">
-              NIM kamu <strong>hanya digunakan sebagai identifier internal</strong> untuk memastikan ulasan berasal dari mahasiswa JTI Polinema yang sah dan mencegah entri ganda. NIM kamu <strong>tidak akan pernah dipublikasikan</strong> dan tidak berdampak pada nilai akademikmu.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Alert Error Message Gentle Coral (Skylearn Soft Coral, Bukan Merah Galak) */}
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Alert Error Message Gentle Coral */}
       {errorMessage && (
-        <div className="rounded-[18px] border-2 border-[#F87171] bg-[#FEE2E2] p-5 text-[#0F172A] text-sm flex items-start gap-3.5 animate-in fade-in slide-in-from-top-2 duration-200">
-          <AlertCircle className="h-6 w-6 text-[#F87171] shrink-0 mt-0.5" />
+        <div className="rounded-[18px] border-2 border-[#F87171] bg-[#FEE2E2] p-4 text-[#0F172A] text-sm flex items-start gap-3 animate-in fade-in duration-200">
+          <AlertCircle className="h-5 w-5 text-[#F87171] shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-display font-bold text-[#0F172A] text-base">Periksa Sebentar Yuk:</p>
-            <p className="text-sm text-[#475569] mt-0.5 font-body">{errorMessage}</p>
+            <p className="font-display font-bold text-[#0F172A] text-sm">Periksa data Anda:</p>
+            <p className="text-xs sm:text-sm text-[#475569] mt-0.5 font-body">{errorMessage}</p>
           </div>
         </div>
       )}
 
       {/* SECTION 1: Identitas Mahasiswa */}
-      <div className="skylearn-card p-7 sm:p-8">
-        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-sm text-[#1D4ED8]">
+      <div className="skylearn-card p-6 sm:p-7">
+        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             1
           </span>
-          <h2 className="text-lg font-display font-bold text-[#0F172A]">
+          <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
             Identitas Mahasiswa
           </h2>
         </div>
 
-        <div className="mt-6 space-y-4">
+        <div className="mt-5 space-y-4">
           <div>
-            <label htmlFor="nim" className="block text-sm font-display font-bold text-[#0F172A] mb-2">
+            <label htmlFor="nim" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5">
               Nomor Induk Mahasiswa (NIM) <span className="text-[#F87171]">*</span>
             </label>
             <input
@@ -183,30 +152,27 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               value={nim}
               onChange={(e) => setNim(e.target.value.replace(/\D/g, ""))}
               placeholder="Contoh: 2141720099"
-              className="skylearn-input h-14 text-lg placeholder:text-[#94A3B8]"
+              className="skylearn-input h-12 text-base placeholder:text-[#94A3B8]"
             />
-            <p className="mt-2 text-xs text-[#475569] flex items-center gap-1.5 font-body">
-              <Info className="h-4 w-4 text-[#3B82F6]" /> Khusus mahasiswa aktif atau alumni magang JTI Polinema.
-            </p>
           </div>
         </div>
       </div>
 
       {/* SECTION 2: Informasi Magang */}
-      <div className="skylearn-card p-7 sm:p-8">
-        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-sm text-[#1D4ED8]">
+      <div className="skylearn-card p-6 sm:p-7">
+        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             2
           </span>
-          <h2 className="text-lg font-display font-bold text-[#0F172A]">
+          <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
             Tempat & Waktu Magang
           </h2>
         </div>
 
-        <div className="mt-6 space-y-5">
+        <div className="mt-5 space-y-4">
           {/* Industri Tempat Magang */}
           <div>
-            <label htmlFor="industry" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
+            <label htmlFor="industry" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5 flex items-center gap-2">
               <Building2 className="h-4 w-4 text-[#3B82F6]" />
               Perusahaan / Industri Mitra <span className="text-[#F87171]">*</span>
             </label>
@@ -215,7 +181,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               required
               value={industryId}
               onChange={(e) => setIndustryId(e.target.value)}
-              className="skylearn-input h-14 text-base cursor-pointer"
+              className="skylearn-input h-12 text-base cursor-pointer"
             >
               <option value="">-- Pilih Industri / Perusahaan --</option>
               {industries.map((ind) => (
@@ -228,9 +194,9 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
           {/* Input Nama Industri Kustom (Opsi Lainnya) */}
           {isCustomIndustry && (
-            <div className="rounded-[16px] border border-[#BFDBFE] bg-[#DBEAFE]/40 p-5 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="rounded-[16px] border border-[#BFDBFE] bg-[#DBEAFE]/40 p-4 animate-in fade-in slide-in-from-top-2 duration-200">
               <label htmlFor="custom_industry" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5 flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#3B82F6]" />
+                <Building2 className="h-4 w-4 text-[#3B82F6]" />
                 Tuliskan Nama Perusahaan / Instansimu <span className="text-[#F87171]">*</span>
               </label>
               <input
@@ -241,10 +207,10 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                 value={customIndustryName}
                 onChange={(e) => setCustomIndustryName(e.target.value)}
                 placeholder="Contoh: PT Inovasi Maju Digital / Diskominfo Kota Malang"
-                className="skylearn-input h-14 bg-white"
+                className="skylearn-input h-12 bg-white"
               />
-              <p className="mt-2 text-xs text-[#475569] font-body">
-                Nama ini akan ditinjau dan ditambahkan ke daftar master industri oleh tim peneliti.
+              <p className="mt-1.5 text-xs text-[#64748B] font-body">
+                Nama perusahaan akan diverifikasi dan ditambahkan ke daftar industri.
               </p>
             </div>
           )}
@@ -295,135 +261,56 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
         </div>
       </div>
 
-      {/* SECTION 3: Rating Pengalaman (Skylearn Sun Yellow) */}
-      <div className="skylearn-card p-7 sm:p-8 text-center">
-        <div className="flex items-center justify-center gap-3 border-b border-[#E2E8F0] pb-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-sm text-[#1D4ED8]">
-            3
-          </span>
-          <h2 className="text-lg font-display font-bold text-[#0F172A]">
-            Rating Pengalaman Magang
-          </h2>
-        </div>
-
-        <div className="mt-6">
-          <p className="text-sm font-body text-[#475569]">
-            Bagaimana kesan menyeluruhmu selama berkegiatan di industri tersebut?
-          </p>
-
-          <div className="mt-5 flex items-center justify-center gap-2.5 sm:gap-4">
-            {[1, 2, 3, 4, 5].map((star) => {
-              const activeVal = hoverRating !== null ? hoverRating : rating;
-              const isSelected = star <= activeVal;
-
-              return (
-                <button
-                  type="button"
-                  key={star}
-                  onClick={() => setRating(star)}
-                  onMouseEnter={() => setHoverRating(star)}
-                  onMouseLeave={() => setHoverRating(null)}
-                  className="group relative p-2.5 transition-transform hover:scale-125 focus:outline-hidden cursor-pointer"
-                  aria-label={`Beri nilai bintang ${star}`}
-                >
-                  <Star
-                    className={`h-11 w-11 sm:h-12 sm:w-12 transition-all duration-200 ${
-                      isSelected
-                        ? "fill-[#FBBF24] text-[#D97706] drop-shadow-md scale-105"
-                        : "text-[#CBD5E1] group-hover:text-[#FCD34D]"
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-4">
-            <span className={`text-base font-display font-bold ${RATING_LABELS[rating]?.color}`}>
-              {rating} dari 5 Bintang — {RATING_LABELS[rating]?.label}
-            </span>
-            <p className="text-xs text-[#475569] mt-1 font-body">
-              {RATING_LABELS[rating]?.desc}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 4: Ulasan Pengalaman (Field Terpenting) */}
-      <div className="skylearn-card p-7 sm:p-8">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+      {/* SECTION 3: Ulasan Pengalaman */}
+      <div className="skylearn-card p-6 sm:p-7">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
           <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-sm text-[#1D4ED8]">
-              4
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
+              3
             </span>
-            <h2 className="text-lg font-display font-bold text-[#0F172A] flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-[#3B82F6]" />
+            <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
               Ceritakan Pengalamanmu
             </h2>
           </div>
-          <span className="skylearn-pill bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] text-xs">
-            Wajib • Min. 50 Karakter
+          <span className="rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] px-3 py-1 text-xs font-normal">
+            Minimal 50 Karakter
           </span>
         </div>
 
-        <div className="mt-6 space-y-4">
-          {/* Helper Inspiration Tags (Skylearn Pills) */}
-          <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm text-[#475569]">
-            <span className="font-display font-bold text-[#0F172A] flex items-center gap-1.5">
-              💡 Ide topik yang bisa kamu bagikan:
-            </span>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <span className="skylearn-pill bg-white text-[#475569] border border-[#E2E8F0]">
-                Suasana lingkungan kerja
-              </span>
-              <span className="skylearn-pill bg-white text-[#475569] border border-[#E2E8F0]">
-                Bimbingan mentor & rekan kerja
-              </span>
-              <span className="skylearn-pill bg-white text-[#475569] border border-[#E2E8F0]">
-                Kesesuaian tugas dengan bidang studi
-              </span>
-              <span className="skylearn-pill bg-white text-[#475569] border border-[#E2E8F0]">
-                Fasilitas & kultur tim
-              </span>
-            </div>
-            <p className="mt-3 text-xs text-[#475569] italic font-body">
-              Gunakan gaya bahasamu sendiri secara santai dan natural. Pengalaman menyenangkan maupun kurang menyenangkan sangat berharga untuk riset ini.
-            </p>
-          </div>
-
+        <div className="mt-5 space-y-4">
           <div className="relative">
             <textarea
               required
-              rows={6}
+              rows={5}
               value={review}
               onChange={(e) => setReview(e.target.value)}
-              placeholder="Ceritakan bagaimana pengalamanmu selama magang di perusahaan tersebut secara jujur dan apa adanya..."
-              className="skylearn-input text-base placeholder:text-[#94A3B8] resize-y min-h-[160px] leading-relaxed"
+              placeholder="Ceritakan pengalaman magangmu secara jujur, seperti suasana kerja, bimbingan mentor, atau tugas yang kamu kerjakan (minimal 50 karakter)..."
+              className="skylearn-input text-base placeholder:text-[#94A3B8] resize-y min-h-[140px] leading-relaxed"
             />
           </div>
 
-          {/* Skylearn Progress Bar: 8px tall, 999px radius, sky-soft track with leaf fill */}
-          <div className="flex flex-col gap-2 pt-1">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-[#475569] font-body">
+          {/* Progress Bar Karakter */}
+          <div className="flex flex-col gap-1.5 pt-1">
+            <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <span className="font-body font-normal">
                 Jumlah karakter:{" "}
-                <strong className={isReviewLengthValid ? "text-[#16A34A]" : "text-[#D97706]"}>
+                <span className={isReviewLengthValid ? "text-[#16A34A]" : "text-[#64748B]"}>
                   {reviewCharCount} karakter
-                </strong>
+                </span>
               </span>
 
               {isReviewLengthValid ? (
-                <span className="flex items-center gap-1 text-[#16A34A] font-bold text-xs">
-                  <CheckCircle2 className="h-4 w-4" /> Syarat minimal 50 karakter terpenuhi!
+                <span className="flex items-center gap-1 text-[#16A34A] font-normal">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Minimal 50 karakter terpenuhi
                 </span>
               ) : (
-                <span className="text-[#D97706] font-bold text-xs">
+                <span className="font-normal">
                   Kurang {50 - reviewCharCount} karakter lagi
                 </span>
               )}
             </div>
 
-            {/* Skylearn 8px Progress Track */}
+            {/* Skylearn Progress Track */}
             <div className="h-2 w-full overflow-hidden rounded-full bg-[#DBEAFE]">
               <div
                 className={`h-full transition-all duration-400 ease-out rounded-full ${
@@ -440,49 +327,88 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
         </div>
       </div>
 
-      {/* SECTION 5: Persetujuan Etika Penelitian (Informed Consent) */}
+      {/* SECTION 4: Rating Pengalaman */}
       <div className="skylearn-card p-6 sm:p-7">
-        <label className="flex items-start gap-4 cursor-pointer group">
+        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
+            4
+          </span>
+          <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
+            Rating Pengalaman Magang
+          </h2>
+        </div>
+
+        <div className="mt-6 flex items-center justify-center gap-2.5 sm:gap-3.5 py-1">
+          {[1, 2, 3, 4, 5].map((star) => {
+            const activeVal = hoverRating !== null ? hoverRating : rating;
+            const isSelected = activeVal > 0 && star <= activeVal;
+
+            return (
+              <button
+                type="button"
+                key={star}
+                onClick={() => setRating(star)}
+                onMouseEnter={() => setHoverRating(star)}
+                onMouseLeave={() => setHoverRating(null)}
+                className="p-1 focus:outline-hidden cursor-pointer transition-transform hover:scale-110"
+                aria-label={`Beri nilai bintang ${star}`}
+              >
+                <svg
+                  viewBox="-1 -1 26 26"
+                  className={`h-9 w-9 sm:h-10 sm:w-10 transition-colors duration-150 ${
+                    isSelected
+                      ? "text-[#F59E0B] fill-[#F59E0B]"
+                      : "text-[#94A3B8] fill-none hover:text-[#F59E0B]"
+                  }`}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="butt"
+                  strokeLinejoin="miter"
+                  strokeMiterlimit="5"
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* SECTION 5: Pernyataan Singkat */}
+      <div className="skylearn-card p-5 sm:p-6">
+        <label className="flex items-center gap-3 cursor-pointer select-none">
           <input
             type="checkbox"
             required
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-1 h-5 w-5 rounded-[6px] border-[#CBD5E1] text-[#3B82F6] focus:ring-[#3B82F6] cursor-pointer"
+            className="h-5 w-5 rounded-[6px] border-[#CBD5E1] text-[#3B82F6] focus:ring-[#3B82F6] cursor-pointer shrink-0"
           />
-          <div className="text-sm leading-relaxed text-[#475569] select-none font-body">
-            <span className="font-display font-bold text-[#0F172A] group-hover:text-[#3B82F6] transition-colors text-base block">
-              Pernyataan Integritas & Persetujuan Etika
-            </span>
-            <p className="mt-1">
-              Saya menyatakan bahwa ulasan ini adalah pengalaman pribadi saya yang sesungguhnya selama magang, disampaikan dengan itikad baik dan objektif, serta tidak membocorkan informasi rahasia perusahaan (Non-Disclosure Agreement).
-            </p>
-          </div>
+          <span className="text-xs sm:text-sm font-medium text-[#334155] font-body">
+            Saya menyatakan bahwa ulasan ini adalah pengalaman pribadi saya yang sesungguhnya secara jujur dan objektif.
+          </span>
         </label>
       </div>
 
-      {/* Skylearn Big Friendly Button (56px-64px height, 16px radius, active 0.97 scale) */}
+      {/* Tombol Kirim Ulasan */}
       <div className="pt-2">
         <button
           type="submit"
-          disabled={isLoading || !isReviewLengthValid || !consent}
-          className="skylearn-btn-primary w-full h-16 text-lg tracking-wide"
+          disabled={isLoading || !isReviewLengthValid || !consent || rating === 0}
+          className="skylearn-btn-primary w-full h-14 text-base font-bold tracking-wide cursor-pointer disabled:opacity-50"
         >
           {isLoading ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
-              <span>Menyimpan Ulasanmu...</span>
+              <span>Menyimpan Ulasan...</span>
             </>
           ) : (
             <>
-              <ShieldCheck className="h-6 w-6" />
-              <span>Kirim Ulasan Pengalaman Magang</span>
+              <ShieldCheck className="h-5 w-5" />
+              <span>Kirim Ulasan</span>
             </>
           )}
         </button>
-        <p className="mt-3 text-center text-xs text-[#94A3B8] font-body">
-          Kontribusi ulasanmu sangat berarti bagi pengembangan kualitas magang mahasiswa JTI Polinema.
-        </p>
       </div>
     </form>
   );
