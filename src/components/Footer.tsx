@@ -1,35 +1,18 @@
-import { GraduationCap, Shield } from "lucide-react";
-
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-[#E2E8F0] bg-[#F8FAFC] py-12 mt-auto">
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#3B82F6] text-white shadow-sm">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm font-display font-bold text-[#0F172A]">
-                Jurusan Teknologi Informasi — Politeknik Negeri Malang
-              </p>
-              <p className="text-xs text-[#475569] font-body mt-0.5">
-                Platform Ulasan dan Evaluasi Pengalaman Magang Mahasiswa
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-[#475569] font-body max-w-md text-center md:text-right">
-            <Shield className="h-4 w-4 text-[#3B82F6] shrink-0 hidden sm:block" />
-            <span>
-              Data ulasan dikelola secara aman dan terenkripsi. NIM hanya digunakan untuk validasi sistem dan tidak pernah dipublikasikan.
-            </span>
-          </div>
+    <footer className="w-full border-t border-[#E2E8F0] bg-[#F8FAFC] py-5 sm:py-6 mt-auto">
+      <div className="mx-auto max-w-5xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B] font-body">
+        <div className="flex items-center gap-2 text-center sm:text-left">
+          <span className="font-display font-bold text-[#0F172A]">InternView</span>
+          <span>•</span>
+          <span>JTI Politeknik Negeri Malang</span>
+          <span className="hidden sm:inline">•</span>
+          <span className="hidden sm:inline text-[#94A3B8]">© {new Date().getFullYear()}</span>
         </div>
 
-        <div className="mt-8 border-t border-[#E2E8F0] pt-6 text-center text-xs text-[#94A3B8] font-body">
-          © {new Date().getFullYear()} Jurusan Teknologi Informasi Polinema. Hak Cipta Dilindungi.
-        </div>
+        <p className="text-[#94A3B8] text-center sm:text-right">
+          Ulasan 100% anonim & identitas mahasiswa terlindungi.
+        </p>
       </div>
     </footer>
   );
