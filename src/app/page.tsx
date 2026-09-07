@@ -8,7 +8,6 @@ import {
   ArrowRight,
   GraduationCap,
   Building2,
-  Sparkles,
   HelpCircle,
 } from "lucide-react";
 
@@ -26,12 +25,6 @@ export default function HomePage() {
       {/* SECTION 1: HERO — Memenuhi 1 Layar Penuh */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#DBEAFE]/30 via-white to-white min-h-[calc(100dvh-4rem)] sm:min-h-[calc(100dvh-5rem)] flex flex-col justify-center items-center py-6 sm:py-10 px-4 sm:px-8 lg:px-12">
         <div className="w-full max-w-4xl text-center flex flex-col items-center justify-center my-auto">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-white px-4 py-1.5 text-xs font-bold text-[#1D4ED8] shadow-2xs mb-5 sm:mb-6">
-            <Sparkles className="h-3.5 w-3.5 text-[#FBBF24]" />
-            <span>Portal Ulasan Magang Mahasiswa</span>
-          </div>
-
           {/* Heading Utama */}
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-black text-[#0F172A] tracking-tight leading-tight">
             Bagikan Pengalaman <br />

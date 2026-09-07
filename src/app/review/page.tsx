@@ -33,7 +33,7 @@ export default async function ReviewPage() {
           {/* Form Header Singkat & To-The-Point */}
           <div className="mb-6 text-left">
             <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-[#0F172A] tracking-tight">
-              Form Ulasan Magang
+              Form Pengalaman Magang
             </h1>
             <p className="text-xs sm:text-sm text-[#64748B] mt-1 font-body">
               Lengkapi data berikut untuk membagikan pengalaman magangmu secara anonim.

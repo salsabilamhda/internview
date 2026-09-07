@@ -2,11 +2,9 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Industry, InternshipReview, SentimentType } from "@/types/database";
-import {
-  updateGoldLabelAction,
-  exportReviewsCsvAction,
-} from "@/lib/actions/review-actions";
+import { Industry, InternshipReview } from "@/types/database";
+import { exportReviewsCsvAction } from "@/lib/actions/review-actions";
+import { logoutAdminAction } from "@/lib/actions/auth-actions";
 import {
   Download,
   Search,
@@ -14,7 +12,6 @@ import {
   Building2,
   Star,
   FileSpreadsheet,
-  CheckCircle2,
   Tag,
   ArrowLeft,
   Loader2,
@@ -23,11 +20,13 @@ import {
   X,
   Eye,
   Menu,
+  LogOut,
 } from "lucide-react";
 
 interface AdminDashboardProps {
   initialReviews: InternshipReview[];
   initialIndustries?: Industry[];
+  adminUsername?: string;
 }
 
 type AdminTab = "ulasan" | "mahasiswa" | "perusahaan";
@@ -35,6 +34,7 @@ type AdminTab = "ulasan" | "mahasiswa" | "perusahaan";
 export default function AdminDashboard({
   initialReviews,
   initialIndustries = [],
+  adminUsername = "123456",
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>("ulasan");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -45,7 +45,6 @@ export default function AdminDashboard({
   const [selectedIndustry, setSelectedIndustry] = useState<string>("all");
   const [selectedPeriod, setSelectedPeriod] = useState<string>("all");
   const [selectedRating, setSelectedRating] = useState<string>("all");
-  const [goldFilter, setGoldFilter] = useState<string>("all");
 
   // Filter states: Mahasiswa
   const [studentSearchQuery, setStudentSearchQuery] = useState("");
@@ -57,8 +56,8 @@ export default function AdminDashboard({
   const [selectedCompanyForModal, setSelectedCompanyForModal] = useState<string | null>(null);
 
   // Action states
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // ============================================================================
   // DERIVED DATA (SKLEARN STATS)
@@ -80,7 +79,6 @@ export default function AdminDashboard({
     totalReviews > 0
       ? (reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1)
       : "0.0";
-  const goldLabeledCount = reviews.filter((r) => r.is_gold_labeled).length;
 
   // Filter Ulasan
   const filteredReviews = useMemo(() => {
@@ -100,16 +98,9 @@ export default function AdminDashboard({
       const matchesRating =
         selectedRating === "all" || r.rating.toString() === selectedRating;
 
-      const matchesGold =
-        goldFilter === "all" ||
-        (goldFilter === "gold" && r.is_gold_labeled) ||
-        (goldFilter === "non-gold" && !r.is_gold_labeled);
-
-      return (
-        matchesSearch && matchesIndustry && matchesPeriod && matchesRating && matchesGold
-      );
+      return matchesSearch && matchesIndustry && matchesPeriod && matchesRating;
     });
-  }, [reviews, searchQuery, selectedIndustry, selectedPeriod, selectedRating, goldFilter]);
+  }, [reviews, searchQuery, selectedIndustry, selectedPeriod, selectedRating]);
 
   // Data Mahasiswa Grouping
   const studentsData = useMemo(() => {
@@ -252,43 +243,6 @@ export default function AdminDashboard({
   // HANDLERS
   // ============================================================================
 
-  const handleToggleGold = async (
-    reviewId: string,
-    currentGold: boolean,
-    currentLabel: SentimentType | null = null
-  ) => {
-    setUpdatingId(reviewId);
-    const newGold = !currentGold;
-    const newLabel = newGold ? currentLabel || "positif" : null;
-
-    const res = await updateGoldLabelAction(reviewId, newGold, newLabel);
-    if (res.success) {
-      setReviews((prev) =>
-        prev.map((r) =>
-          r.id === reviewId
-            ? { ...r, is_gold_labeled: newGold, manual_label: newLabel }
-            : r
-        )
-      );
-    }
-    setUpdatingId(null);
-  };
-
-  const handleChangeLabel = async (reviewId: string, label: SentimentType) => {
-    setUpdatingId(reviewId);
-    const res = await updateGoldLabelAction(reviewId, true, label);
-    if (res.success) {
-      setReviews((prev) =>
-        prev.map((r) =>
-          r.id === reviewId
-            ? { ...r, is_gold_labeled: true, manual_label: label }
-            : r
-        )
-      );
-    }
-    setUpdatingId(null);
-  };
-
   const handleExportCsv = async () => {
     setIsExporting(true);
     try {
@@ -307,6 +261,16 @@ export default function AdminDashboard({
       }
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logoutAdminAction();
+      window.location.href = "/admin/login";
+    } catch {
+      window.location.href = "/admin/login";
     }
   };
 
@@ -343,19 +307,40 @@ export default function AdminDashboard({
           </div>
         </div>
 
-        {/* Right: Export Button */}
-        <div className="flex items-center gap-3">
+        {/* Right: Admin Info, Export Button & Logout Button */}
+        <div className="flex items-center gap-2.5">
+          {adminUsername && (
+            <span className="hidden md:inline-block text-xs font-semibold text-[#475569] bg-[#F1F5F9] px-2.5 py-1 rounded-[10px] border border-[#E2E8F0]">
+              Admin ({adminUsername})
+            </span>
+          )}
+
           <button
             onClick={handleExportCsv}
             disabled={isExporting}
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#22C55E] hover:bg-[#16A34A] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#22C55E] hover:bg-[#16A34A] px-3 sm:px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all cursor-pointer disabled:opacity-50"
           >
             {isExporting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Download className="h-3.5 w-3.5" />
             )}
-            <span>Export CSV</span>
+            <span className="hidden sm:inline">Export CSV</span>
+            <span className="sm:hidden">CSV</span>
+          </button>
+
+          <button
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            title="Keluar dari Panel Admin"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#DC2626] transition-all cursor-pointer disabled:opacity-50"
+          >
+            {isLoggingOut ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <LogOut className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden sm:inline">Keluar</span>
           </button>
         </div>
       </header>
@@ -559,7 +544,7 @@ export default function AdminDashboard({
                 </div>
 
                 {/* Filter Toolbar Sejajar (Horizontal Grid - Skylearn Inputs) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                   <div className="relative sm:col-span-2 lg:col-span-1">
                     <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#94A3B8]" />
                     <input
@@ -609,16 +594,6 @@ export default function AdminDashboard({
                     <option value="2">Bintang 2 ★</option>
                     <option value="1">Bintang 1 ★</option>
                   </select>
-
-                  <select
-                    value={goldFilter}
-                    onChange={(e) => setGoldFilter(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-hidden cursor-pointer"
-                  >
-                    <option value="all">Semua Status Anotasi</option>
-                    <option value="gold">Gold Set Saja</option>
-                    <option value="non-gold">Bukan Gold Set</option>
-                  </select>
                 </div>
               </div>
 
@@ -633,21 +608,18 @@ export default function AdminDashboard({
                       <th className="py-2.5 px-3.5 whitespace-nowrap">PERIODE</th>
                       <th className="py-2.5 px-3.5 text-center whitespace-nowrap">RATING</th>
                       <th className="py-2.5 px-3.5 min-w-[280px]">ULASAN MAHASISWA</th>
-                      <th className="py-2.5 px-3.5 text-center whitespace-nowrap">GOLD TEST SET</th>
-                      <th className="py-2.5 px-3.5 text-center whitespace-nowrap">LABEL MANUAL</th>
                     </tr>
                   </thead>
 
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {filteredReviews.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-12 text-center text-[#94A3B8] text-xs font-body">
+                        <td colSpan={6} className="py-12 text-center text-[#94A3B8] text-xs font-body">
                           Belum ada data ulasan yang sesuai dengan filter pencarian.
                         </td>
                       </tr>
                     ) : (
                       filteredReviews.map((item, idx) => {
-                        const isUpdating = updatingId === item.id;
                         const industryTitle =
                           item.industry?.name || item.custom_industry_name || "Lainnya";
 
@@ -686,51 +658,6 @@ export default function AdminDashboard({
                               <span className="text-[10px] text-[#94A3B8] block mt-0.5">
                                 {item.review.length} karakter
                               </span>
-                            </td>
-
-                            <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
-                              <button
-                                type="button"
-                                disabled={isUpdating}
-                                onClick={() =>
-                                  handleToggleGold(item.id, item.is_gold_labeled, item.manual_label)
-                                }
-                                className={`inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
-                                  item.is_gold_labeled
-                                    ? "bg-[#DCFCE7] text-[#16A34A] hover:bg-[#BBF7D0] border border-[#BBF7D0]"
-                                    : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]"
-                                }`}
-                              >
-                                {isUpdating ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : item.is_gold_labeled ? (
-                                  <>
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
-                                    <span>Gold Set</span>
-                                  </>
-                                ) : (
-                                  <span>Set Gold</span>
-                                )}
-                              </button>
-                            </td>
-
-                            <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
-                              {item.is_gold_labeled ? (
-                                <select
-                                  disabled={isUpdating}
-                                  value={item.manual_label || "positif"}
-                                  onChange={(e) =>
-                                    handleChangeLabel(item.id, e.target.value as SentimentType)
-                                  }
-                                  className="rounded-[8px] border border-[#BFDBFE] bg-[#DBEAFE]/50 px-2 py-0.5 text-xs font-bold text-[#1D4ED8] focus:outline-hidden cursor-pointer"
-                                >
-                                  <option value="positif">Positif</option>
-                                  <option value="netral">Netral</option>
-                                  <option value="negatif">Negatif</option>
-                                </select>
-                              ) : (
-                                <span className="text-xs text-[#94A3B8] italic">Weak Label</span>
-                              )}
                             </td>
                           </tr>
                         );

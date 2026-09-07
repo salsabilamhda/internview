@@ -40,7 +40,7 @@ export default function Navbar() {
                 </span>
               </div>
               <p className="text-xs text-[#475569] hidden sm:block font-body">
-                Portal Evaluasi & Pengalaman Magang Mahasiswa JTI Polinema
+                Portal Pengalaman Magang Mahasiswa JTI Polinema
               </p>
             </div>
           </Link>
