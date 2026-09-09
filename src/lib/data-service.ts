@@ -1,29 +1,12 @@
 import { Industry, InternshipReview, SentimentType } from "@/types/database";
 import { createServerSupabaseClient } from "./supabase/server";
 
+import rawIndustries from "./data/industries-seed.json";
+
 // ==============================================================================
-// SEED MASTER DATA INDUSTRI MITRA MAGANG JTI POLINEMA
+// SEED MASTER DATA INDUSTRI MITRA MAGANG JTI POLINEMA (883 Mitra)
 // ==============================================================================
-export const DEFAULT_INDUSTRIES: Industry[] = [
-  { id: "00000000-0000-0000-0000-000000000001", name: "Lainnya / Perlu Kurasi" },
-  { id: "11111111-1111-1111-1111-111111111111", name: "PT Telkom Indonesia (Persero) Tbk" },
-  { id: "22222222-2222-2222-2222-222222222222", name: "PT Bank Central Asia Tbk (BCA)" },
-  { id: "33333333-3333-3333-3333-333333333333", name: "PT Bank Rakyat Indonesia (Persero) Tbk (BRI)" },
-  { id: "44444444-4444-4444-4444-444444444444", name: "PT Bank Mandiri (Persero) Tbk" },
-  { id: "55555555-5555-5555-5555-555555555555", name: "PT Shopee International Indonesia" },
-  { id: "66666666-6666-6666-6666-666666666666", name: "PT GoTo Gojek Tokopedia Tbk" },
-  { id: "77777777-7777-7777-7777-777777777777", name: "PT Petrokimia Gresik" },
-  { id: "88888888-8888-8888-8888-888888888888", name: "PT Semen Indonesia (Persero) Tbk (SIG)" },
-  { id: "99999999-9999-9999-9999-999999999999", name: "PT PLN (Persero)" },
-  { id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", name: "PT Kereta Api Indonesia (Persero)" },
-  { id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", name: "Dinas Komunikasi dan Informatika (Diskominfo)" },
-  { id: "cccccccc-cccc-cccc-cccc-cccccccccccc", name: "PT Astra International Tbk" },
-  { id: "dddddddd-dddd-dddd-dddd-dddddddddddd", name: "DOT Indonesia (PT Digdaya Olah Teknologi)" },
-  { id: "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", name: "Suitmedia Digital Agency" },
-  { id: "ffffffff-ffff-ffff-ffff-ffffffffffff", name: "PT Javan Cipta Solusi" },
-  { id: "10101010-1010-1010-1010-101010101010", name: "PT Solusi 247" },
-  { id: "20202020-2020-2020-2020-202020202020", name: "Badan Pusat Statistik (BPS)" }
-];
+export const DEFAULT_INDUSTRIES: Industry[] = rawIndustries as Industry[];
 
 export const PERIOD_OPTIONS = [
   "Ganjil 2024/2025",

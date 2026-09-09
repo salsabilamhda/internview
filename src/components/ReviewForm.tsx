@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Industry } from "@/types/database";
 import { submitReviewAction } from "@/lib/actions/review-actions";
@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  Search,
 } from "lucide-react";
 
 interface ReviewFormProps {
@@ -27,6 +28,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   // Form State
   const [nim, setNim] = useState("");
   const [industryId, setIndustryId] = useState("");
+  const [industrySearch, setIndustrySearch] = useState("");
   const [customIndustryName, setCustomIndustryName] = useState("");
   const [period, setPeriod] = useState(periods[2] || "Ganjil 2025/2026");
   const [division, setDivision] = useState("");
@@ -39,11 +41,22 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Deteksi apakah opsi "Lainnya" dipilih
+  // Deteksi  // Apakah user memilih "Lainnya"
   const isCustomIndustry =
     industryId === "custom" ||
     industryId === "00000000-0000-0000-0000-000000000001" ||
     industries.find((i) => i.id === industryId)?.name.toLowerCase().includes("lainnya");
+
+  // Filter pencarian industri untuk kemudahan memilih dari 880+ industri
+  const filteredIndustries = useMemo(() => {
+    if (!industrySearch.trim()) return industries;
+    const q = industrySearch.toLowerCase();
+    return industries.filter(
+      (ind) =>
+        ind.name.toLowerCase().includes(q) ||
+        ind.name.toLowerCase().includes("lainnya")
+    );
+  }, [industries, industrySearch]);
 
   // Perhitungan Karakter Ulasan
   const reviewCharCount = review.trim().length;
@@ -176,15 +189,28 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               <Building2 className="h-4 w-4 text-[#3B82F6]" />
               Perusahaan / Industri Mitra <span className="text-[#F87171]">*</span>
             </label>
+
+            {/* Input Pencarian Cepat Industri */}
+            <div className="relative mb-2">
+              <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#94A3B8]" />
+              <input
+                type="text"
+                value={industrySearch}
+                onChange={(e) => setIndustrySearch(e.target.value)}
+                placeholder="Ketik untuk mencari (misal: Telkom, BCA, Otsuka, dsb)..."
+                className="skylearn-input h-10 pl-10 text-xs bg-[#F8FAFC] placeholder:text-[#94A3B8]"
+              />
+            </div>
+
             <select
               id="industry"
               required
               value={industryId}
               onChange={(e) => setIndustryId(e.target.value)}
-              className="skylearn-input h-12 text-base cursor-pointer"
+              className="skylearn-input h-12 text-sm cursor-pointer"
             >
-              <option value="">-- Pilih Industri / Perusahaan --</option>
-              {industries.map((ind) => (
+              <option value="">-- Pilih Industri / Perusahaan ({filteredIndustries.length} tersedia) --</option>
+              {filteredIndustries.map((ind) => (
                 <option key={ind.id} value={ind.id}>
                   {ind.name}
                 </option>
