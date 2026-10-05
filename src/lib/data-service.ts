@@ -4,17 +4,16 @@ import { createServerSupabaseClient } from "./supabase/server";
 import rawIndustries from "./data/industries-seed.json";
 
 // ==============================================================================
-// SEED MASTER DATA INDUSTRI MITRA MAGANG JTI POLINEMA (883 Mitra)
+// SEED MASTER DATA INDUSTRI MITRA MAGANG JTI POLINEMA (927 Mitra Bersih)
+// (Termasuk 111 Mitra Aktif Terverifikasi dari Rekap Validasi Semester 7 2026/2027)
 // ==============================================================================
 export const DEFAULT_INDUSTRIES: Industry[] = rawIndustries as Industry[];
 
 export const PERIOD_OPTIONS = [
-  "Ganjil 2024/2025",
-  "Genap 2024/2025",
-  "Ganjil 2025/2026",
-  "Genap 2025/2026",
-  "Ganjil 2026/2027",
-  "Genap 2026/2027"
+  "Januari - Juni 2025",
+  "Juli - Desember 2025",
+  "Januari - Juni 2026",
+  "Juli - Desember 2026"
 ];
 
 export const DIVISION_OPTIONS = [
@@ -38,9 +37,9 @@ const inMemoryReviews: InternshipReview[] = [
     id: "uuid-rev-01",
     nim: "2141720001",
     industry_id: "11111111-1111-1111-1111-111111111111",
-    period: "Ganjil 2025/2026",
+    period: "Juli - Desember 2025",
     division: "Software Development (Frontend / Backend / Fullstack)",
-    rating: 5,
+    rating: 3,
     review: "Pengalaman magang di Telkom sangat memuaskan. Mentor sangat membimbing dalam pengerjaan proyek enterprise berbasis microservices. Kultur kerja kolaboratif dan fasilitas kantor sangat memadai.",
     is_gold_labeled: true,
     manual_label: "positif",
@@ -50,9 +49,9 @@ const inMemoryReviews: InternshipReview[] = [
     id: "uuid-rev-02",
     nim: "2141720002",
     industry_id: "22222222-2222-2222-2222-222222222222",
-    period: "Ganjil 2025/2026",
+    period: "Juli - Desember 2025",
     division: "Mobile App Development (Android / iOS / Flutter)",
-    rating: 4,
+    rating: 3,
     review: "Lingkungan kerja di BCA sangat profesional. Banyak belajar mengenai best practice clean architecture dan security perbankan. Beban kerja cukup tinggi namun sebanding dengan ilmu yang didapat.",
     is_gold_labeled: true,
     manual_label: "positif",
@@ -62,9 +61,9 @@ const inMemoryReviews: InternshipReview[] = [
     id: "uuid-rev-03",
     nim: "2141720003",
     industry_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    period: "Ganjil 2025/2026",
+    period: "Januari - Juni 2025",
     division: "IT Support & Technical Infrastructure",
-    rating: 3,
+    rating: 2,
     review: "Tugas yang diberikan lebih banyak bersifat administratif dan input data secara manual. Kurang mendapat tantangan teknis dalam pengembangan software, namun rekan kerja dan pegawai ramah.",
     is_gold_labeled: true,
     manual_label: "netral",
@@ -75,9 +74,9 @@ const inMemoryReviews: InternshipReview[] = [
     nim: "2141720004",
     industry_id: "00000000-0000-0000-0000-000000000001",
     custom_industry_name: "Startup Fintech Nusantara",
-    period: "Genap 2024/2025",
+    period: "Januari - Juni 2025",
     division: "Software Development (Frontend / Backend / Fullstack)",
-    rating: 2,
+    rating: 1,
     review: "Kurang ada arahan yang jelas dari pembimbing magang. Sering kali instruksi tugas berubah-ubah dan tidak ada dokumentasi teknis sistem yang memadai sehingga proses adaptasi cukup sulit.",
     is_gold_labeled: true,
     manual_label: "negatif",

@@ -7,6 +7,7 @@ export type SentimentType = 'positif' | 'netral' | 'negatif';
 export interface Industry {
   id: string;
   name: string;
+  is_recent?: boolean;
   created_at?: string;
   updated_at?: string;
 }

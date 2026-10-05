@@ -32,8 +32,8 @@ export const reviewFormSchema = z.object({
     .coerce
     .number()
     .int()
-    .min(1, "Rating minimal bernilai 1 (Sangat Tidak Puas)")
-    .max(5, "Rating maksimal bernilai 5 (Sangat Puas)"),
+    .min(1, "Rating minimal bernilai 1 (Kurang Puas)")
+    .max(3, "Rating maksimal bernilai 3 (Sangat Puas)"),
 
   review: z
     .string()

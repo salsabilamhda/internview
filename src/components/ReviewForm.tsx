@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Industry } from "@/types/database";
 import { submitReviewAction } from "@/lib/actions/review-actions";
@@ -12,7 +12,9 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Search,
+  ChevronDown,
+  Check,
+  X,
 } from "lucide-react";
 
 interface ReviewFormProps {
@@ -29,9 +31,29 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   const [nim, setNim] = useState("");
   const [industryId, setIndustryId] = useState("");
   const [industrySearch, setIndustrySearch] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [customIndustryName, setCustomIndustryName] = useState("");
-  const [period, setPeriod] = useState(periods[2] || "Ganjil 2025/2026");
+
+  const selectedIndustry = useMemo(() => {
+    return industries.find((i) => i.id === industryId);
+  }, [industries, industryId]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+  const [period, setPeriod] = useState(periods[0] || "Januari - Juni 2025");
   const [division, setDivision] = useState("");
+  const [customDivisionName, setCustomDivisionName] = useState("");
+  const isCustomDivision = division === "Lainnya";
   const [rating, setRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [review, setReview] = useState("");
@@ -81,7 +103,11 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       return;
     }
     if (!division) {
-      setErrorMessage("Pilih divisi atau bidang kerja yang kamu jalani selama magang.");
+      setErrorMessage("Pilih divisi atau posisi kerja yang kamu jalani selama magang.");
+      return;
+    }
+    if (isCustomDivision && (!customDivisionName || customDivisionName.trim().length < 2)) {
+      setErrorMessage("Tuliskan posisi atau peran kerjamu selama magang.");
       return;
     }
     if (rating === 0) {
@@ -105,7 +131,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
         industry_id: industryId,
         custom_industry_name: isCustomIndustry ? customIndustryName.trim() : undefined,
         period,
-        division,
+        division: isCustomDivision ? customDivisionName.trim() : division,
         rating,
         review: review.trim(),
         consent,
@@ -160,9 +186,20 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               id="nim"
               type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
               required
               maxLength={15}
               value={nim}
+              onKeyDown={(e) => {
+                if (
+                  !/^\d$/.test(e.key) &&
+                  !["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"].includes(e.key) &&
+                  !e.ctrlKey &&
+                  !e.metaKey
+                ) {
+                  e.preventDefault();
+                }
+              }}
               onChange={(e) => setNim(e.target.value.replace(/\D/g, ""))}
               placeholder="Contoh: 2141720099"
               className="skylearn-input h-12 text-base placeholder:text-[#94A3B8]"
@@ -190,32 +227,185 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               Perusahaan / Industri Mitra <span className="text-[#F87171]">*</span>
             </label>
 
-            {/* Input Pencarian Cepat Industri */}
-            <div className="relative mb-2">
-              <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#94A3B8]" />
-              <input
-                type="text"
-                value={industrySearch}
-                onChange={(e) => setIndustrySearch(e.target.value)}
-                placeholder="Ketik untuk mencari (misal: Telkom, BCA, Otsuka, dsb)..."
-                className="skylearn-input h-10 pl-10 text-xs bg-[#F8FAFC] placeholder:text-[#94A3B8]"
-              />
-            </div>
+            {/* Unified Searchable Combobox (Gabungan Search & Select) */}
+            <div className="relative" ref={dropdownRef}>
+              <div className="relative flex items-center">
+                <input
+                  id="industry"
+                  type="text"
+                  autoComplete="off"
+                  value={
+                    isDropdownOpen
+                      ? industrySearch
+                      : selectedIndustry
+                      ? selectedIndustry.name
+                      : industrySearch
+                  }
+                  onChange={(e) => {
+                    setIndustrySearch(e.target.value);
+                    if (!isDropdownOpen) setIsDropdownOpen(true);
+                  }}
+                  onFocus={() => {
+                    setIsDropdownOpen(true);
+                  }}
+                  placeholder="Ketik nama perusahaan untuk mencari (misal: PLN, Telkom, dsb)..."
+                  className="skylearn-input h-12 pr-16 text-sm cursor-text bg-white"
+                />
 
-            <select
-              id="industry"
-              required
-              value={industryId}
-              onChange={(e) => setIndustryId(e.target.value)}
-              className="skylearn-input h-12 text-sm cursor-pointer"
-            >
-              <option value="">-- Pilih Industri / Perusahaan ({filteredIndustries.length} tersedia) --</option>
-              {filteredIndustries.map((ind) => (
-                <option key={ind.id} value={ind.id}>
-                  {ind.name}
-                </option>
-              ))}
-            </select>
+                <div className="absolute right-2.5 flex items-center gap-1 text-[#94A3B8]">
+                  {(industrySearch || industryId) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIndustryId("");
+                        setIndustrySearch("");
+                        setIsDropdownOpen(true);
+                      }}
+                      className="p-1 hover:text-[#475569] rounded-md transition-colors"
+                      title="Hapus pencarian"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsDropdownOpen((prev) => !prev)}
+                    className="p-1 hover:text-[#475569] rounded-md transition-colors"
+                    title="Buka daftar industri"
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        isDropdownOpen ? "rotate-180 text-[#1D4ED8]" : ""
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              {/* Popover Dropdown Menu */}
+              {isDropdownOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-72 overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-xl z-50 py-1.5 divide-y divide-[#F1F5F9] animate-in fade-in zoom-in-95 duration-150">
+                  {/* Opsi Khusus: Lainnya / Perlu Kurasi */}
+                  {filteredIndustries
+                    .filter((ind) => ind.id === "00000000-0000-0000-0000-000000000001")
+                    .map((ind) => {
+                      const isSelected = industryId === ind.id;
+                      return (
+                        <div
+                          key={ind.id}
+                          onClick={() => {
+                            setIndustryId(ind.id);
+                            setIndustrySearch(ind.name);
+                            setIsDropdownOpen(false);
+                          }}
+                          className={`px-3.5 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer transition-colors flex items-center justify-between ${
+                            isSelected
+                              ? "bg-[#DBEAFE] text-[#1D4ED8]"
+                              : "bg-[#F8FAFC] text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span>✏️</span>
+                            <span>{ind.name}</span>
+                            <span className="text-[10px] font-normal text-[#64748B] bg-white border border-[#E2E8F0] px-1.5 py-0.5 rounded">Input Manual</span>
+                          </span>
+                          {isSelected && <Check className="h-4 w-4 text-[#1D4ED8]" />}
+                        </div>
+                      );
+                    })}
+
+                  {/* Kelompok Mitra Aktif Terbaru Semester 7 */}
+                  {filteredIndustries.some((ind) => ind.is_recent && ind.id !== "00000000-0000-0000-0000-000000000001") && (
+                    <div className="py-1">
+                      <div className="px-3.5 py-1 text-[11px] font-bold text-[#1D4ED8] bg-[#EFF6FF] flex items-center justify-between">
+                        <span>⭐ Mitra Aktif Magang 2026/2027 (Terverifikasi)</span>
+                        <span className="text-[10px] font-normal text-[#3B82F6]">
+                          {filteredIndustries.filter((i) => i.is_recent && i.id !== "00000000-0000-0000-0000-000000000001").length} mitra
+                        </span>
+                      </div>
+                      {filteredIndustries
+                        .filter((ind) => ind.is_recent && ind.id !== "00000000-0000-0000-0000-000000000001")
+                        .map((ind) => {
+                          const isSelected = industryId === ind.id;
+                          return (
+                            <div
+                              key={ind.id}
+                              onClick={() => {
+                                setIndustryId(ind.id);
+                                setIndustrySearch(ind.name);
+                                setIsDropdownOpen(false);
+                              }}
+                              className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer transition-colors flex items-center justify-between ${
+                                isSelected
+                                  ? "bg-[#DBEAFE] font-semibold text-[#1D4ED8]"
+                                  : "text-[#1E293B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                              }`}
+                            >
+                              <span>{ind.name}</span>
+                              {isSelected && <Check className="h-4 w-4 text-[#1D4ED8]" />}
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+
+                  {/* Kelompok Daftar Mitra Kerjasama Lainnya */}
+                  {filteredIndustries.some((ind) => !ind.is_recent && ind.id !== "00000000-0000-0000-0000-000000000001") && (
+                    <div className="py-1">
+                      <div className="px-3.5 py-1 text-[11px] font-bold text-[#475569] bg-[#F8FAFC] flex items-center justify-between">
+                        <span>🏢 Seluruh Mitra Kerjasama & Industri Lainnya</span>
+                        <span className="text-[10px] font-normal text-[#94A3B8]">
+                          {filteredIndustries.filter((i) => !i.is_recent && i.id !== "00000000-0000-0000-0000-000000000001").length} mitra
+                        </span>
+                      </div>
+                      {filteredIndustries
+                        .filter((ind) => !ind.is_recent && ind.id !== "00000000-0000-0000-0000-000000000001")
+                        .map((ind) => {
+                          const isSelected = industryId === ind.id;
+                          return (
+                            <div
+                              key={ind.id}
+                              onClick={() => {
+                                setIndustryId(ind.id);
+                                setIndustrySearch(ind.name);
+                                setIsDropdownOpen(false);
+                              }}
+                              className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer transition-colors flex items-center justify-between ${
+                                isSelected
+                                  ? "bg-[#DBEAFE] font-semibold text-[#1D4ED8]"
+                                  : "text-[#1E293B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                              }`}
+                            >
+                              <span>{ind.name}</span>
+                              {isSelected && <Check className="h-4 w-4 text-[#1D4ED8]" />}
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+
+                  {/* Jika tidak ditemukan hasil pencarian */}
+                  {filteredIndustries.length === 0 && (
+                    <div className="px-4 py-4 text-center">
+                      <p className="text-xs text-[#64748B]">
+                        Tidak ditemukan industri dengan kata kunci &quot;{industrySearch}&quot;.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIndustryId("00000000-0000-0000-0000-000000000001");
+                          setIndustrySearch("Lainnya / Perlu Kurasi");
+                          setIsDropdownOpen(false);
+                        }}
+                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF6FF] text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] transition-colors"
+                      >
+                        <span>✏️ Pilih &quot;Lainnya / Perlu Kurasi&quot;</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Input Nama Industri Kustom (Opsi Lainnya) */}
@@ -246,7 +436,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
             <div>
               <label htmlFor="period" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#3B82F6]" />
-                Periode Semester <span className="text-[#F87171]">*</span>
+                Periode Magang <span className="text-[#F87171]">*</span>
               </label>
               <select
                 id="period"
@@ -284,6 +474,29 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               </select>
             </div>
           </div>
+
+          {/* Input Posisi Kustom (Jika memilih opsi Lainnya) */}
+          {isCustomDivision && (
+            <div className="rounded-[16px] border border-[#BFDBFE] bg-[#DBEAFE]/40 p-4 animate-in fade-in slide-in-from-top-2 duration-200">
+              <label htmlFor="custom_division" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5 flex items-center gap-2">
+                <Briefcase className="h-4 w-4 text-[#3B82F6]" />
+                Tuliskan Posisi / Peran Magangmu <span className="text-[#F87171]">*</span>
+              </label>
+              <input
+                id="custom_division"
+                type="text"
+                required
+                maxLength={100}
+                value={customDivisionName}
+                onChange={(e) => setCustomDivisionName(e.target.value)}
+                placeholder="Contoh: Game Developer, Content Creator, Technical Writer, IT Consultant, dsb"
+                className="skylearn-input h-12 bg-white"
+              />
+              <p className="mt-1.5 text-xs text-[#64748B] font-body">
+                Tuliskan peran kerja atau posisi spesifik yang kamu jalani selama magang.
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
@@ -364,8 +577,8 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
           </h2>
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-2.5 sm:gap-3.5 py-1">
-          {[1, 2, 3, 4, 5].map((star) => {
+        <div className="mt-6 flex items-center justify-center gap-4 sm:gap-6 py-1">
+          {[1, 2, 3].map((star) => {
             const activeVal = hoverRating !== null ? hoverRating : rating;
             const isSelected = activeVal > 0 && star <= activeVal;
 
@@ -376,12 +589,12 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                 onClick={() => setRating(star)}
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(null)}
-                className="p-1 focus:outline-hidden cursor-pointer transition-transform hover:scale-110"
+                className="p-1 focus:outline-hidden cursor-pointer transition-transform hover:scale-115"
                 aria-label={`Beri nilai bintang ${star}`}
               >
                 <svg
                   viewBox="-1 -1 26 26"
-                  className={`h-9 w-9 sm:h-10 sm:w-10 transition-colors duration-150 ${
+                  className={`h-11 w-11 sm:h-12 sm:w-12 transition-colors duration-150 ${
                     isSelected
                       ? "text-[#F59E0B] fill-[#F59E0B]"
                       : "text-[#94A3B8] fill-none hover:text-[#F59E0B]"

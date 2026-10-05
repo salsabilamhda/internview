@@ -138,7 +138,7 @@ export default function HomePage() {
               <div className="rounded-[16px] bg-white p-4 sm:p-5 border border-[#E2E8F0]">
                 <p className="font-display font-bold text-[#0F172A] mb-1.5 text-sm sm:text-base">Magang lebih dari sekali?</p>
                 <p className="leading-relaxed">
-                  Anda dapat mengisi form kembali jika pernah magang di perusahaan atau periode semester yang berbeda.
+                  Anda dapat mengisi form kembali jika pernah magang di perusahaan atau periode magang yang berbeda.
                 </p>
               </div>
             </div>
