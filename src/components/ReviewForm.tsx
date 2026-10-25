@@ -35,6 +35,10 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   const [industrySearch, setIndustrySearch] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [isPeriodOpen, setIsPeriodOpen] = useState(false);
+  const periodRef = useRef<HTMLDivElement>(null);
+  const [isDivisionOpen, setIsDivisionOpen] = useState(false);
+  const divisionRef = useRef<HTMLDivElement>(null);
   const [customIndustryName, setCustomIndustryName] = useState("");
   const [branch, setBranch] = useState("");
 
@@ -46,6 +50,12 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
+      }
+      if (periodRef.current && !periodRef.current.contains(event.target as Node)) {
+        setIsPeriodOpen(false);
+      }
+      if (divisionRef.current && !divisionRef.current.contains(event.target as Node)) {
+        setIsDivisionOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -462,45 +472,110 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
           {/* Periode Magang & Bidang/Divisi */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label htmlFor="period" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
+            {/* Periode Magang */}
+            <div className="relative" ref={periodRef}>
+              <label htmlFor="period-button" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#3B82F6]" />
                 Periode Magang <span className="text-[#F87171]">*</span>
               </label>
-              <select
-                id="period"
-                required
-                value={period}
-                onChange={(e) => setPeriod(e.target.value)}
-                className="skylearn-input h-14 text-base cursor-pointer"
+              <button
+                id="period-button"
+                type="button"
+                onClick={() => {
+                  setIsPeriodOpen((prev) => !prev);
+                  setIsDivisionOpen(false);
+                  setIsDropdownOpen(false);
+                }}
+                className="skylearn-input h-14 w-full flex items-center justify-between text-base bg-white cursor-pointer px-4 text-left shadow-sm"
               >
-                {periods.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                <span className={period ? "text-[#0F172A] font-semibold" : "text-[#94A3B8]"}>
+                  {period || "Pilih Periode Magang"}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#94A3B8] transition-transform duration-200 ${
+                    isPeriodOpen ? "rotate-180 text-[#1D4ED8]" : ""
+                  }`}
+                />
+              </button>
+
+              {isPeriodOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-xl z-40 py-1.5 divide-y divide-[#F1F5F9] animate-in fade-in zoom-in-95 duration-150">
+                  {periods.map((p) => {
+                    const isSelected = period === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => {
+                          setPeriod(p);
+                          setIsPeriodOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-3 text-sm flex items-center justify-between transition-colors ${
+                          isSelected
+                            ? "bg-[#EFF6FF] text-[#1D4ED8] font-bold"
+                            : "text-[#1E293B] hover:bg-[#F8FAFC]"
+                        }`}
+                      >
+                        <span>{p}</span>
+                        {isSelected && <Check className="h-4 w-4 text-[#1D4ED8]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <div>
-              <label htmlFor="division" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
+            {/* Divisi / Posisi Magang */}
+            <div className="relative" ref={divisionRef}>
+              <label htmlFor="division-button" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
                 <Briefcase className="h-4 w-4 text-[#3B82F6]" />
                 Divisi / Posisi Magang <span className="text-[#F87171]">*</span>
               </label>
-              <select
-                id="division"
-                required
-                value={division}
-                onChange={(e) => setDivision(e.target.value)}
-                className="skylearn-input h-14 text-base cursor-pointer"
+              <button
+                id="division-button"
+                type="button"
+                onClick={() => {
+                  setIsDivisionOpen((prev) => !prev);
+                  setIsPeriodOpen(false);
+                  setIsDropdownOpen(false);
+                }}
+                className="skylearn-input h-14 w-full flex items-center justify-between text-base bg-white cursor-pointer px-4 text-left shadow-sm"
               >
-                <option value="">-- Pilih Posisi / Bidang Kerja --</option>
-                {divisions.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+                <span className={division ? "text-[#0F172A] font-semibold" : "text-[#94A3B8]"}>
+                  {division || "-- Pilih Posisi / Bidang Kerja --"}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#94A3B8] transition-transform duration-200 ${
+                    isDivisionOpen ? "rotate-180 text-[#1D4ED8]" : ""
+                  }`}
+                />
+              </button>
+
+              {isDivisionOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-xl z-40 py-1.5 divide-y divide-[#F1F5F9] animate-in fade-in zoom-in-95 duration-150">
+                  {divisions.map((d) => {
+                    const isSelected = division === d;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => {
+                          setDivision(d);
+                          setIsDivisionOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-3 text-sm flex items-center justify-between transition-colors ${
+                          isSelected
+                            ? "bg-[#EFF6FF] text-[#1D4ED8] font-bold"
+                            : "text-[#1E293B] hover:bg-[#F8FAFC]"
+                        }`}
+                      >
+                        <span>{d}</span>
+                        {isSelected && <Check className="h-4 w-4 text-[#1D4ED8]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
