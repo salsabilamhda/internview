@@ -1,5 +1,5 @@
 // ==============================================================================
-// TIPE DATA ENTITAS SISTEM PENGUMPULAN ULASAN MAGANG JTI POLINEMA
+// TIPE DATA ENTITAS SISTEM PENGUMPULAN ULASAN MAGANG JTI POLINEMA (PRD v1.5)
 // ==============================================================================
 
 export type SentimentType = 'positif' | 'netral' | 'negatif';
@@ -16,13 +16,17 @@ export interface InternshipReview {
   id: string;
   nim: string;
   industry_id: string;
+  branch?: string | null; // Lokasi / Cabang perusahaan (opsional, PRD v1.5 Seksi 8 & 14)
   custom_industry_name?: string | null;
   period: string;
   division: string;
-  rating: number; // 1-5
+  satisfaction_rating: number; // 1 = Kurang memuaskan, 2 = Cukup / biasa saja, 3 = Memuaskan
+  rating?: number; // Alias kompatibilitas
   review: string;
-  is_gold_labeled: boolean;
-  manual_label?: SentimentType | null;
+  is_validation_sample: boolean; // Penanda sampel validasi anotasi independen (PRD v1.5 Seksi 14 & 17.2)
+  independent_label?: SentimentType | null; // Label anotator independen: positif/netral/negatif
+  is_gold_labeled?: boolean; // Alias kompatibilitas
+  manual_label?: SentimentType | null; // Alias kompatibilitas
   predicted_sentiment?: SentimentType | null;
   predicted_at?: string | null;
   created_at: string;
@@ -35,10 +39,12 @@ export interface InternshipReview {
 export interface ReviewSubmitPayload {
   nim: string;
   industry_id: string;
+  branch?: string;
   custom_industry_name?: string;
   period: string;
   division: string;
-  rating: number;
+  satisfaction_rating: number; // 1-3
+  rating?: number; // Alias
   review: string;
   consent: boolean;
   turnstileToken?: string;
@@ -50,3 +56,4 @@ export interface ActionResult<T = unknown> {
   data?: T;
   errors?: Record<string, string[]>;
 }
+

@@ -15,6 +15,8 @@ import {
   ChevronDown,
   Check,
   X,
+  MapPin,
+  Star,
 } from "lucide-react";
 
 interface ReviewFormProps {
@@ -34,6 +36,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [customIndustryName, setCustomIndustryName] = useState("");
+  const [branch, setBranch] = useState("");
 
   const selectedIndustry = useMemo(() => {
     return industries.find((i) => i.id === industryId);
@@ -111,7 +114,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       return;
     }
     if (rating === 0) {
-      setErrorMessage("Silakan pilih rating bintang terlebih dahulu.");
+      setErrorMessage("Silakan pilih tingkat kepuasan magangmu terlebih dahulu.");
       return;
     }
     if (!isReviewLengthValid) {
@@ -119,7 +122,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       return;
     }
     if (!consent) {
-      setErrorMessage("Jangan lupa centang persetujuan etika sebelum mengirim ulasan.");
+      setErrorMessage("Jangan lupa centang pernyataan kejujuran sebelum mengirim ulasan.");
       return;
     }
 
@@ -129,10 +132,12 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       const payload = {
         nim: nim.trim(),
         industry_id: industryId,
+        branch: branch.trim() || undefined,
         custom_industry_name: isCustomIndustry ? customIndustryName.trim() : undefined,
         period,
         division: isCustomDivision ? customDivisionName.trim() : division,
         rating,
+        satisfaction_rating: rating,
         review: review.trim(),
         consent,
       };
@@ -305,7 +310,6 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                           }`}
                         >
                           <span className="flex items-center gap-2">
-                            <span>✏️</span>
                             <span>{ind.name}</span>
                             <span className="text-[10px] font-normal text-[#64748B] bg-white border border-[#E2E8F0] px-1.5 py-0.5 rounded">Input Manual</span>
                           </span>
@@ -318,7 +322,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                   {filteredIndustries.some((ind) => ind.is_recent && ind.id !== "00000000-0000-0000-0000-000000000001") && (
                     <div className="py-1">
                       <div className="px-3.5 py-1 text-[11px] font-bold text-[#1D4ED8] bg-[#EFF6FF] flex items-center justify-between">
-                        <span>⭐ Mitra Aktif Magang 2026/2027 (Terverifikasi)</span>
+                        <span>Mitra Aktif Magang 2026/2027 (Terverifikasi)</span>
                         <span className="text-[10px] font-normal text-[#3B82F6]">
                           {filteredIndustries.filter((i) => i.is_recent && i.id !== "00000000-0000-0000-0000-000000000001").length} mitra
                         </span>
@@ -353,7 +357,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                   {filteredIndustries.some((ind) => !ind.is_recent && ind.id !== "00000000-0000-0000-0000-000000000001") && (
                     <div className="py-1">
                       <div className="px-3.5 py-1 text-[11px] font-bold text-[#475569] bg-[#F8FAFC] flex items-center justify-between">
-                        <span>🏢 Seluruh Mitra Kerjasama & Industri Lainnya</span>
+                        <span>Seluruh Mitra Kerjasama & Industri Lainnya</span>
                         <span className="text-[10px] font-normal text-[#94A3B8]">
                           {filteredIndustries.filter((i) => !i.is_recent && i.id !== "00000000-0000-0000-0000-000000000001").length} mitra
                         </span>
@@ -394,12 +398,12 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                         type="button"
                         onClick={() => {
                           setIndustryId("00000000-0000-0000-0000-000000000001");
-                          setIndustrySearch("Lainnya / Perlu Kurasi");
+                          setIndustrySearch("Lainnya");
                           setIsDropdownOpen(false);
                         }}
                         className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF6FF] text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] transition-colors"
                       >
-                        <span>✏️ Pilih &quot;Lainnya / Perlu Kurasi&quot;</span>
+                        <span>Pilih &quot;Lainnya&quot;</span>
                       </button>
                     </div>
                   )}
@@ -426,10 +430,35 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                 className="skylearn-input h-12 bg-white"
               />
               <p className="mt-1.5 text-xs text-[#64748B] font-body">
-                Nama perusahaan akan diverifikasi dan ditambahkan ke daftar industri.
+                Nama perusahaan baru akan dicatat pada sistem.
               </p>
             </div>
           )}
+
+          {/* Lokasi / Cabang Tempat Magang (Usulan Dosen Pembimbing - Opsional, PRD v1.5 Seksi 8 & 14) */}
+          <div>
+            <label htmlFor="branch" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5 flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-[#3B82F6]" />
+                Lokasi / Kantor Cabang Tempat Magang
+              </span>
+              <span className="text-[11px] font-normal text-[#64748B] bg-[#F1F5F9] px-2.5 py-0.5 rounded-full border border-[#E2E8F0]">
+                Opsional
+              </span>
+            </label>
+            <input
+              id="branch"
+              type="text"
+              maxLength={150}
+              value={branch}
+              onChange={(e) => setBranch(e.target.value)}
+              placeholder="Contoh: Kantor Pusat Jakarta, Cabang Malang, Surabaya, dsb."
+              className="skylearn-input h-12 text-sm placeholder:text-[#94A3B8]"
+            />
+            <p className="mt-1 text-xs text-[#64748B] font-body">
+              Diisi terutama jika perusahaan memiliki banyak kantor cabang agar ulasan mewakili lokasi yang tepat.
+            </p>
+          </div>
 
           {/* Periode Magang & Bidang/Divisi */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -500,7 +529,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
         </div>
       </div>
 
-      {/* SECTION 3: Ulasan Pengalaman */}
+      {/* SECTION 3: Ulasan Pengalaman (PRD v1.5 Seksi 10) */}
       <div className="skylearn-card p-6 sm:p-7">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
           <div className="flex items-center gap-3">
@@ -523,7 +552,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               rows={5}
               value={review}
               onChange={(e) => setReview(e.target.value)}
-              placeholder="Ceritakan pengalaman magangmu secara jujur, seperti suasana kerja, bimbingan mentor, atau tugas yang kamu kerjakan (minimal 50 karakter)..."
+              placeholder="Ceritakan bagaimana pengalamanmu selama magang, seperti lingkungan kerja, kegiatan yang dilakukan, pembimbing, atau hal lain yang menurutmu berkesan (minimal 50 karakter)..."
               className="skylearn-input text-base placeholder:text-[#94A3B8] resize-y min-h-[140px] leading-relaxed"
             />
           </div>
@@ -566,65 +595,105 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
         </div>
       </div>
 
-      {/* SECTION 4: Rating Pengalaman */}
+      {/* SECTION 4: Rating Kepuasan Pengalaman Magang (PRD v1.5 Seksi 9) */}
       <div className="skylearn-card p-6 sm:p-7">
         <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             4
           </span>
-          <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
-            Rating Pengalaman Magang
-          </h2>
+          <div>
+            <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
+              Seberapa puas kamu dengan pengalaman magangmu di industri ini?
+            </h2>
+            <p className="text-xs text-[#64748B] mt-0.5 font-body">
+              Pilih salah satu tingkat kepuasan di bawah ini sesuai pengalaman pribadi kamu.
+            </p>
+          </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-4 sm:gap-6 py-1">
-          {[1, 2, 3].map((star) => {
-            const activeVal = hoverRating !== null ? hoverRating : rating;
-            const isSelected = activeVal > 0 && star <= activeVal;
+        {/* 3 Pilihan Rating Kepuasan dengan Label Teks Jelas (PRD v1.5 Seksi 9) */}
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5" role="radiogroup" aria-label="Tingkat Kepuasan Magang">
+          {[
+            {
+              val: 1,
+              title: "Kurang memuaskan",
+              desc: "Pengalaman magang kurang memenuhi ekspektasi",
+            },
+            {
+              val: 2,
+              title: "Cukup",
+              desc: "Pengalaman magang standar atau cukup memadai",
+            },
+            {
+              val: 3,
+              title: "Memuaskan",
+              desc: "Pengalaman magang positif dan memuaskan",
+            },
+          ].map((item) => {
+            const isSelected = rating === item.val;
 
             return (
               <button
                 type="button"
-                key={star}
-                onClick={() => setRating(star)}
-                onMouseEnter={() => setHoverRating(star)}
-                onMouseLeave={() => setHoverRating(null)}
-                className="p-1 focus:outline-hidden cursor-pointer transition-transform hover:scale-115"
-                aria-label={`Beri nilai bintang ${star}`}
+                key={item.val}
+                onClick={() => setRating(item.val)}
+                className={`relative flex flex-col items-center justify-center p-4 rounded-[18px] border-2 text-center transition-all cursor-pointer ${
+                  isSelected
+                    ? "border-[#3B82F6] bg-[#EFF6FF] shadow-sm shadow-[#3B82F6]/10 ring-2 ring-[#3B82F6]/20"
+                    : "border-[#E2E8F0] bg-white hover:border-[#93C5FD] hover:bg-[#F8FAFC]"
+                }`}
+                role="radio"
+                aria-checked={isSelected}
               >
-                <svg
-                  viewBox="-1 -1 26 26"
-                  className={`h-11 w-11 sm:h-12 sm:w-12 transition-colors duration-150 ${
-                    isSelected
-                      ? "text-[#F59E0B] fill-[#F59E0B]"
-                      : "text-[#94A3B8] fill-none hover:text-[#F59E0B]"
-                  }`}
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="butt"
-                  strokeLinejoin="miter"
-                  strokeMiterlimit="5"
-                >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
+                {/* Checkmark jika terpilih */}
+                {isSelected && (
+                  <span className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#3B82F6] text-white">
+                    <Check className="h-3 w-3" />
+                  </span>
+                )}
+
+                {/* Deretan Bintang Sesuai Nilai */}
+                <div className="flex items-center gap-1 mb-2">
+                  {[...Array(item.val)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`h-5 w-5 ${
+                        isSelected
+                          ? "fill-[#F59E0B] text-[#F59E0B]"
+                          : "fill-[#FBBF24] text-[#D97706]"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Label Teks Sesuai PRD v1.5 */}
+                <span className={`text-sm font-display font-bold ${
+                  isSelected ? "text-[#1D4ED8]" : "text-[#0F172A]"
+                }`}>
+                  {item.title}
+                </span>
+
+                <span className="text-[11px] text-[#64748B] mt-1 font-body leading-tight">
+                  {item.desc}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* SECTION 5: Pernyataan Singkat */}
+      {/* SECTION 5: Pernyataan Kejujuran (PRD v1.5 Seksi 9 & 13) */}
       <div className="skylearn-card p-5 sm:p-6">
-        <label className="flex items-center gap-3 cursor-pointer select-none">
+        <label className="flex items-start sm:items-center gap-3 cursor-pointer select-none">
           <input
             type="checkbox"
             required
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="h-5 w-5 rounded-[6px] border-[#CBD5E1] text-[#3B82F6] focus:ring-[#3B82F6] cursor-pointer shrink-0"
+            className="h-5 w-5 mt-0.5 sm:mt-0 rounded-[6px] border-[#CBD5E1] text-[#3B82F6] focus:ring-[#3B82F6] cursor-pointer shrink-0"
           />
-          <span className="text-xs sm:text-sm font-medium text-[#334155] font-body">
-            Saya menyatakan bahwa ulasan ini adalah pengalaman pribadi saya yang sesungguhnya secara jujur dan objektif.
+          <span className="text-xs sm:text-sm font-medium text-[#334155] font-body leading-relaxed">
+            Saya mengisi ulasan dan penilaian ini sesuai pengalaman pribadi saya secara jujur dan objektif untuk evaluasi kegiatan magang.
           </span>
         </label>
       </div>

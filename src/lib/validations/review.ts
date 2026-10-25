@@ -18,6 +18,13 @@ export const reviewFormSchema = z.object({
     .max(150, "Nama industri maksimal 150 karakter")
     .optional(),
 
+  branch: z
+    .string()
+    .trim()
+    .max(150, "Nama lokasi/cabang maksimal 150 karakter")
+    .optional()
+    .or(z.literal("")),
+
   period: z
     .string()
     .min(1, "Silakan pilih periode magang"),
@@ -32,8 +39,16 @@ export const reviewFormSchema = z.object({
     .coerce
     .number()
     .int()
-    .min(1, "Rating minimal bernilai 1 (Kurang Puas)")
-    .max(3, "Rating maksimal bernilai 3 (Sangat Puas)"),
+    .min(1, "Rating kepuasan minimal bernilai 1 (Kurang memuaskan)")
+    .max(3, "Rating kepuasan maksimal bernilai 3 (Memuaskan)"),
+
+  satisfaction_rating: z
+    .coerce
+    .number()
+    .int()
+    .min(1, "Rating kepuasan minimal bernilai 1 (Kurang memuaskan)")
+    .max(3, "Rating kepuasan maksimal bernilai 3 (Memuaskan)")
+    .optional(),
 
   review: z
     .string()
@@ -44,7 +59,7 @@ export const reviewFormSchema = z.object({
   consent: z
     .boolean()
     .refine((val) => val === true, {
-      message: "Anda wajib mencentang persetujuan etika penelitian sebelum mengirim ulasan",
+      message: "Anda wajib mencentang pernyataan kejujuran pengalaman magang sebelum mengirim ulasan",
     }),
 
   turnstileToken: z

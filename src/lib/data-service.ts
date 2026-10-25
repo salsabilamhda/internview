@@ -30,59 +30,9 @@ export const DIVISION_OPTIONS = [
   "Lainnya"
 ];
 
-// In-Memory Storage Fallback (Jika Supabase belum disetup oleh pengguna)
-// Menyimpan ulasan contoh agar admin panel langsung terisi untuk demo dan uji coba
-const inMemoryReviews: InternshipReview[] = [
-  {
-    id: "uuid-rev-01",
-    nim: "2141720001",
-    industry_id: "11111111-1111-1111-1111-111111111111",
-    period: "Juli - Desember 2025",
-    division: "Software Development (Frontend / Backend / Fullstack)",
-    rating: 3,
-    review: "Pengalaman magang di Telkom sangat memuaskan. Mentor sangat membimbing dalam pengerjaan proyek enterprise berbasis microservices. Kultur kerja kolaboratif dan fasilitas kantor sangat memadai.",
-    is_gold_labeled: true,
-    manual_label: "positif",
-    created_at: new Date(Date.now() - 86400000 * 3).toISOString()
-  },
-  {
-    id: "uuid-rev-02",
-    nim: "2141720002",
-    industry_id: "22222222-2222-2222-2222-222222222222",
-    period: "Juli - Desember 2025",
-    division: "Mobile App Development (Android / iOS / Flutter)",
-    rating: 3,
-    review: "Lingkungan kerja di BCA sangat profesional. Banyak belajar mengenai best practice clean architecture dan security perbankan. Beban kerja cukup tinggi namun sebanding dengan ilmu yang didapat.",
-    is_gold_labeled: true,
-    manual_label: "positif",
-    created_at: new Date(Date.now() - 86400000 * 2).toISOString()
-  },
-  {
-    id: "uuid-rev-03",
-    nim: "2141720003",
-    industry_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    period: "Januari - Juni 2025",
-    division: "IT Support & Technical Infrastructure",
-    rating: 2,
-    review: "Tugas yang diberikan lebih banyak bersifat administratif dan input data secara manual. Kurang mendapat tantangan teknis dalam pengembangan software, namun rekan kerja dan pegawai ramah.",
-    is_gold_labeled: true,
-    manual_label: "netral",
-    created_at: new Date(Date.now() - 86400000 * 1).toISOString()
-  },
-  {
-    id: "uuid-rev-04",
-    nim: "2141720004",
-    industry_id: "00000000-0000-0000-0000-000000000001",
-    custom_industry_name: "Startup Fintech Nusantara",
-    period: "Januari - Juni 2025",
-    division: "Software Development (Frontend / Backend / Fullstack)",
-    rating: 1,
-    review: "Kurang ada arahan yang jelas dari pembimbing magang. Sering kali instruksi tugas berubah-ubah dan tidak ada dokumentasi teknis sistem yang memadai sehingga proses adaptasi cukup sulit.",
-    is_gold_labeled: true,
-    manual_label: "negatif",
-    created_at: new Date(Date.now() - 3600000 * 5).toISOString()
-  }
-];
+// In-Memory Storage Fallback (Jika Supabase belum disetup atau kosong)
+// Dikosongkan agar web bersih dan siap menerima data riil dari mahasiswa
+const inMemoryReviews: InternshipReview[] = [];
 
 // Helper untuk mengambil client Supabase jika tersedia
 async function getSupabase() {
@@ -109,7 +59,7 @@ export async function getIndustries(): Promise<Industry[]> {
   return DEFAULT_INDUSTRIES;
 }
 
-// 2. Cek Duplikasi Kombinasi (NIM + Industri + Periode)
+// 2. Cek Duplikasi Kombinasi (NIM + Industri + Periode) Sesuai PRD Seksi 11 & 12
 export async function isDuplicateReview(
   nim: string,
   industryId: string,
@@ -137,39 +87,71 @@ export async function isDuplicateReview(
   );
 }
 
-// 3. Simpan Ulasan Baru
+// 3. Simpan Ulasan Baru (PRD v1.5)
 export async function createReview(reviewData: {
   nim: string;
   industry_id: string;
+  branch?: string | null;
   custom_industry_name?: string | null;
   period: string;
   division: string;
+  satisfaction_rating?: number;
   rating: number;
   review: string;
 }): Promise<{ id: string }> {
   const supabase = await getSupabase();
+  const satisfactionVal = reviewData.satisfaction_rating || reviewData.rating;
   
   if (supabase) {
-    const { data, error } = await supabase
+    // Coba simpan dengan skema PRD v1.5
+    const insertPayload: Record<string, unknown> = {
+      nim: reviewData.nim,
+      industry_id: reviewData.industry_id,
+      branch: reviewData.branch || null,
+      custom_industry_name: reviewData.custom_industry_name || null,
+      period: reviewData.period,
+      division: reviewData.division,
+      rating: satisfactionVal,
+      review: reviewData.review,
+      is_validation_sample: false,
+      independent_label: null,
+      is_gold_labeled: false,
+      manual_label: null,
+    };
+
+    // Sertakan satisfaction_rating jika kolom tersedia di database
+    try {
+      insertPayload.satisfaction_rating = satisfactionVal;
+    } catch {
+      // ignore
+    }
+
+    const insertRes = await supabase
       .from("internship_reviews")
-      .insert({
+      .insert(insertPayload);
+
+    if (insertRes.error) {
+      // Fallback jika database belum dimigrasi (misal kolom satisfaction_rating/branch belum ada di skema lama)
+      const fallbackPayload = {
         nim: reviewData.nim,
         industry_id: reviewData.industry_id,
         custom_industry_name: reviewData.custom_industry_name || null,
         period: reviewData.period,
         division: reviewData.division,
-        rating: reviewData.rating,
+        rating: satisfactionVal,
         review: reviewData.review,
         is_gold_labeled: false,
         manual_label: null,
-      })
-      .select("id")
-      .single();
+      };
+      const retry = await supabase
+        .from("internship_reviews")
+        .insert(fallbackPayload);
 
-    if (error) {
-      throw new Error(error.message);
+      if (retry.error) {
+        throw new Error(retry.error.message);
+      }
     }
-    return { id: data.id };
+    return { id: "review-submitted" };
   }
 
   // Fallback in-memory insert
@@ -178,11 +160,15 @@ export async function createReview(reviewData: {
     id: newId,
     nim: reviewData.nim,
     industry_id: reviewData.industry_id,
+    branch: reviewData.branch || null,
     custom_industry_name: reviewData.custom_industry_name || null,
     period: reviewData.period,
     division: reviewData.division,
-    rating: reviewData.rating,
+    satisfaction_rating: satisfactionVal,
+    rating: satisfactionVal,
     review: reviewData.review,
+    is_validation_sample: false,
+    independent_label: null,
     is_gold_labeled: false,
     manual_label: null,
     created_at: new Date().toISOString()
@@ -204,10 +190,23 @@ export async function getAllReviews(): Promise<InternshipReview[]> {
       .order("created_at", { ascending: false });
 
     if (!error && data) {
-      return data.map((r) => ({
-        ...r,
-        industry: industryMap.get(r.industry_id)
-      })) as InternshipReview[];
+      return data.map((r: Record<string, unknown>) => {
+        const satRating = Number(r.satisfaction_rating || r.rating || 3);
+        const isValidation = Boolean(r.is_validation_sample ?? r.is_gold_labeled ?? false);
+        const indepLabel = (r.independent_label || r.manual_label || null) as SentimentType | null;
+
+        return {
+          ...r,
+          satisfaction_rating: satRating,
+          rating: satRating,
+          is_validation_sample: isValidation,
+          is_gold_labeled: isValidation,
+          independent_label: indepLabel,
+          manual_label: indepLabel,
+          branch: (r.branch as string) || null,
+          industry: industryMap.get(r.industry_id as string)
+        } as InternshipReview;
+      });
     }
   }
 
@@ -218,32 +217,55 @@ export async function getAllReviews(): Promise<InternshipReview[]> {
   }));
 }
 
-// 5. Update Label Gold Test Set (Untuk Penelitian)
-export async function updateGoldLabel(
+// 5. Update Label Sampel Validasi Independen (PRD v1.5 Seksi 14, 15 & 17.2)
+export async function updateValidationSample(
   reviewId: string,
-  isGold: boolean,
-  manualLabel: SentimentType | null
+  isValidation: boolean,
+  independentLabel: SentimentType | null
 ): Promise<boolean> {
   const supabase = await getSupabase();
   if (supabase) {
+    const updatePayload: Record<string, unknown> = {
+      is_validation_sample: isValidation,
+      independent_label: isValidation ? independentLabel : null,
+      is_gold_labeled: isValidation,
+      manual_label: isValidation ? independentLabel : null,
+      updated_at: new Date().toISOString(),
+    };
+
     const { error } = await supabase
       .from("internship_reviews")
-      .update({
-        is_gold_labeled: isGold,
-        manual_label: isGold ? manualLabel : null,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updatePayload)
       .eq("id", reviewId);
 
-    return !error;
+    if (error) {
+      // Coba fallback ke kolom lama jika skema belum migrate
+      const { error: fallbackError } = await supabase
+        .from("internship_reviews")
+        .update({
+          is_gold_labeled: isValidation,
+          manual_label: isValidation ? independentLabel : null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", reviewId);
+
+      return !fallbackError;
+    }
+
+    return true;
   }
 
   // Fallback in-memory
   const review = inMemoryReviews.find((r) => r.id === reviewId);
   if (review) {
-    review.is_gold_labeled = isGold;
-    review.manual_label = isGold ? manualLabel : null;
+    review.is_validation_sample = isValidation;
+    review.independent_label = isValidation ? independentLabel : null;
+    review.is_gold_labeled = isValidation;
+    review.manual_label = isValidation ? independentLabel : null;
     return true;
   }
   return false;
 }
+
+// Alias untuk kompatibilitas
+export const updateGoldLabel = updateValidationSample;

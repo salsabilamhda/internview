@@ -8,9 +8,9 @@
 -- 0. Bersihkan data industri lama agar tidak ada entitas duplikat / variasi penulisan lama
 TRUNCATE TABLE industries CASCADE;
 
--- 1. Placeholder khusus untuk opsi 'Lainnya / Perlu Kurasi'
+-- 1. Placeholder khusus untuk opsi 'Lainnya'
 INSERT INTO industries (name) VALUES
-('Lainnya / Perlu Kurasi')
+('Lainnya')
 ON CONFLICT (name) DO NOTHING;
 
 -- 2. Mitra Aktif Terverifikasi Semester 7 2026/2027 (111 Perusahaan)

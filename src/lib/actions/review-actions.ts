@@ -5,12 +5,12 @@ import { reviewFormSchema } from "../validations/review";
 import {
   createReview,
   isDuplicateReview,
-  updateGoldLabel,
+  updateValidationSample,
   getAllReviews,
 } from "../data-service";
 
 // ==============================================================================
-// SERVER ACTION: Submit Review Ulasan Magang Mahasiswa
+// SERVER ACTION: Submit Review Ulasan Magang Mahasiswa (PRD v1.5)
 // ==============================================================================
 export async function submitReviewAction(
   formData: unknown
@@ -34,13 +34,17 @@ export async function submitReviewAction(
     const {
       nim,
       industry_id,
+      branch,
       custom_industry_name,
       period,
       division,
       rating,
+      satisfaction_rating,
       review,
       turnstileToken,
     } = validationResult.data;
+
+    const finalSatisfactionRating = satisfaction_rating || rating;
 
     // 2. Verifikasi Cloudflare Turnstile (Jika Environment Key Tersedia)
     const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
@@ -70,7 +74,7 @@ export async function submitReviewAction(
     }
 
     // 3. Pengecekan Duplikasi Kombinasi (NIM + Industri + Periode)
-    // Sesuai PRD Seksi 12
+    // Sesuai PRD v1.5 Seksi 11 & 12
     const isDuplicate = await isDuplicateReview(nim, industry_id, period);
 
     if (isDuplicate) {
@@ -81,14 +85,16 @@ export async function submitReviewAction(
       };
     }
 
-    // 4. Simpan ke Database
+    // 4. Simpan ke Database (PRD v1.5)
     const result = await createReview({
       nim,
       industry_id,
-      custom_industry_name: custom_industry_name || null,
+      branch: branch ? branch.trim() : null,
+      custom_industry_name: custom_industry_name ? custom_industry_name.trim() : null,
       period,
       division,
-      rating,
+      satisfaction_rating: finalSatisfactionRating,
+      rating: finalSatisfactionRating,
       review,
     });
 
@@ -107,44 +113,56 @@ export async function submitReviewAction(
 }
 
 // ==============================================================================
-// SERVER ACTION: Update Label Gold Test Set (Untuk Keperluan Penelitian)
+// SERVER ACTION: Update Sampel Validasi Independen (PRD v1.5 Seksi 14, 15 & 17.2)
 // ==============================================================================
-export async function updateGoldLabelAction(
+export async function updateValidationSampleAction(
   reviewId: string,
-  isGold: boolean,
-  manualLabel: SentimentType | null
+  isValidation: boolean,
+  independentLabel: SentimentType | null
 ): Promise<ActionResult> {
   try {
-    const success = await updateGoldLabel(reviewId, isGold, manualLabel);
+    const success = await updateValidationSample(reviewId, isValidation, independentLabel);
     if (!success) {
-      return { success: false, message: "Gagal memperbarui status ulasan." };
+      return { success: false, message: "Gagal memperbarui status sampel validasi." };
     }
-    return { success: true, message: "Status Gold Test Set berhasil diperbarui." };
+    return { success: true, message: "Status sampel validasi penelitian berhasil diperbarui." };
   } catch (error) {
-    console.error("Error updateGoldLabelAction:", error);
+    console.error("Error updateValidationSampleAction:", error);
     return { success: false, message: "Terjadi kesalahan internal server." };
   }
 }
 
+// Alias untuk kompatibilitas
+export const updateGoldLabelAction = updateValidationSampleAction;
+
 // ==============================================================================
-// SERVER ACTION: Export Data CSV Ulasan Magang
+// SERVER ACTION: Export Data CSV Ulasan Magang Sesuai PRD v1.5 Seksi 14, 15 & 20
 // ==============================================================================
 export async function exportReviewsCsvAction(): Promise<ActionResult<{ csvString: string; filename: string }>> {
   try {
     const reviews = await getAllReviews();
 
-    // Kolom CSV sesuai PRD Seksi 15 & 20
+    // Pemetaan label tampilan rating kepuasan (PRD v1.5 Seksi 9)
+    const satisfactionLabelMap: Record<number, string> = {
+      1: "Kurang memuaskan",
+      2: "Cukup",
+      3: "Memuaskan",
+    };
+
+    // Kolom CSV sesuai PRD v1.5 Seksi 14, 15 & 20
     const headers = [
       "id",
       "nim",
       "nama_industri",
+      "cabang",
       "industri_kustom",
       "periode",
       "divisi",
-      "rating",
+      "satisfaction_rating",
+      "label_kepuasan",
       "teks_ulasan",
-      "is_gold_labeled",
-      "manual_label",
+      "is_validation_sample",
+      "independent_label",
       "predicted_sentiment",
       "created_at",
     ];
@@ -155,23 +173,35 @@ export async function exportReviewsCsvAction(): Promise<ActionResult<{ csvString
       return `"${clean}"`;
     };
 
-    const rows = reviews.map((r) => [
-      escapeCsv(r.id),
-      escapeCsv(r.nim),
-      escapeCsv(r.industry?.name || "Industri Tidak Ditemukan"),
-      escapeCsv(r.custom_industry_name || ""),
-      escapeCsv(r.period),
-      escapeCsv(r.division),
-      r.rating,
-      escapeCsv(r.review),
-      r.is_gold_labeled ? 1 : 0,
-      escapeCsv(r.manual_label || ""),
-      escapeCsv(r.predicted_sentiment || ""),
-      escapeCsv(r.created_at),
-    ]);
+    const rows = reviews.map((r) => {
+      const satRating = r.satisfaction_rating || r.rating || 3;
+      const isValidation = r.is_validation_sample ?? r.is_gold_labeled ?? false;
+      const indepLabel = r.independent_label || r.manual_label || "";
+
+      return [
+        escapeCsv(r.id),
+        escapeCsv(r.nim),
+        escapeCsv(
+          (r.custom_industry_name || r.industry?.name || "Lainnya")
+            .replace(/\s*\/\s*Perlu Kurasi/gi, "")
+            .trim()
+        ),
+        escapeCsv(r.branch || ""),
+        escapeCsv(r.custom_industry_name || ""),
+        escapeCsv(r.period),
+        escapeCsv(r.division),
+        satRating,
+        escapeCsv(satisfactionLabelMap[satRating] || ""),
+        escapeCsv(r.review),
+        isValidation ? 1 : 0,
+        escapeCsv(indepLabel),
+        escapeCsv(r.predicted_sentiment || ""),
+        escapeCsv(r.created_at),
+      ];
+    });
 
     const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
-    const filename = `dataset_ulasan_magang_jti_${new Date().toISOString().split("T")[0]}.csv`;
+    const filename = `dataset_ulasan_magang_jti_v1.5_${new Date().toISOString().split("T")[0]}.csv`;
 
     return {
       success: true,

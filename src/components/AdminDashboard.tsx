@@ -2,8 +2,8 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Industry, InternshipReview } from "@/types/database";
-import { exportReviewsCsvAction } from "@/lib/actions/review-actions";
+import { Industry, InternshipReview, SentimentType } from "@/types/database";
+import { exportReviewsCsvAction, updateValidationSampleAction } from "@/lib/actions/review-actions";
 import { logoutAdminAction } from "@/lib/actions/auth-actions";
 import {
   Download,
@@ -21,6 +21,8 @@ import {
   Eye,
   Menu,
   LogOut,
+  ShieldCheck,
+  CheckCircle2,
 } from "lucide-react";
 
 interface AdminDashboardProps {
@@ -45,6 +47,10 @@ export default function AdminDashboard({
   const [selectedIndustry, setSelectedIndustry] = useState<string>("all");
   const [selectedPeriod, setSelectedPeriod] = useState<string>("all");
   const [selectedRating, setSelectedRating] = useState<string>("all");
+  const [selectedValidation, setSelectedValidation] = useState<string>("all");
+
+  // Handler state untuk inline toggle sampel validasi
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   // Filter states: Mahasiswa
   const [studentSearchQuery, setStudentSearchQuery] = useState("");
@@ -60,12 +66,22 @@ export default function AdminDashboard({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // ============================================================================
-  // DERIVED DATA (SKLEARN STATS)
+  // DERIVED DATA (PRD v1.5 STATS)
   // ============================================================================
+
+  // Helper untuk membersihkan teks 'Perlu Kurasi'
+  const sanitizeCompanyName = (name?: string | null) => {
+    if (!name) return "";
+    return name.replace(/\s*\/\s*Perlu Kurasi/gi, "").trim();
+  };
 
   const uniqueIndustries = useMemo(() => {
     return Array.from(
-      new Set(reviews.map((r) => r.industry?.name || r.custom_industry_name || "Lainnya"))
+      new Set(
+        reviews.map(
+          (r) => sanitizeCompanyName(r.custom_industry_name || r.industry?.name) || "Lainnya"
+        )
+      )
     ).filter(Boolean);
   }, [reviews]);
 
@@ -75,19 +91,92 @@ export default function AdminDashboard({
 
   const totalReviews = reviews.length;
   const uniqueStudentsCount = new Set(reviews.map((r) => r.nim)).size;
+  const validationSamplesCount = reviews.filter(
+    (r) => r.is_validation_sample || r.is_gold_labeled
+  ).length;
+
+  // Skala kepuasan 1-3 sesuai PRD v1.5
   const averageRating =
     totalReviews > 0
-      ? (reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1)
+      ? (
+          reviews.reduce(
+            (acc, r) => acc + (r.satisfaction_rating || r.rating || 3),
+            0
+          ) / totalReviews
+        ).toFixed(1)
       : "0.0";
+
+  // Toggle sampel validasi independen (PRD v1.5 Seksi 14, 15 & 17.2)
+  const handleToggleValidation = async (reviewId: string, isValidation: boolean) => {
+    setUpdatingId(reviewId);
+    try {
+      const rev = reviews.find((r) => r.id === reviewId);
+      const indepLabel = isValidation
+        ? rev?.independent_label || rev?.manual_label || null
+        : null;
+      const res = await updateValidationSampleAction(reviewId, isValidation, indepLabel);
+      if (res.success) {
+        setReviews((prev) =>
+          prev.map((r) =>
+            r.id === reviewId
+              ? {
+                  ...r,
+                  is_validation_sample: isValidation,
+                  is_gold_labeled: isValidation,
+                  independent_label: indepLabel,
+                  manual_label: indepLabel,
+                }
+              : r
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Gagal memperbarui status sampel validasi:", err);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  // Set label dari anotator independen (PRD v1.5 Seksi 17.2)
+  const handleSetIndependentLabel = async (
+    reviewId: string,
+    label: SentimentType | null
+  ) => {
+    setUpdatingId(reviewId);
+    try {
+      const res = await updateValidationSampleAction(reviewId, true, label);
+      if (res.success) {
+        setReviews((prev) =>
+          prev.map((r) =>
+            r.id === reviewId
+              ? {
+                  ...r,
+                  is_validation_sample: true,
+                  is_gold_labeled: true,
+                  independent_label: label,
+                  manual_label: label,
+                }
+              : r
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Gagal menetapkan label anotator:", err);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   // Filter Ulasan
   const filteredReviews = useMemo(() => {
     return reviews.filter((r) => {
-      const industryName = r.industry?.name || r.custom_industry_name || "";
+      const industryName = sanitizeCompanyName(r.custom_industry_name || r.industry?.name);
+      const branchName = r.branch || "";
       const matchesSearch =
         r.nim.includes(searchQuery) ||
         r.review.toLowerCase().includes(searchQuery.toLowerCase()) ||
         industryName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        branchName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         r.division.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesIndustry =
@@ -95,12 +184,32 @@ export default function AdminDashboard({
 
       const matchesPeriod = selectedPeriod === "all" || r.period === selectedPeriod;
 
+      const currentRating = (r.satisfaction_rating || r.rating || 0).toString();
       const matchesRating =
-        selectedRating === "all" || r.rating.toString() === selectedRating;
+        selectedRating === "all" || currentRating === selectedRating;
 
-      return matchesSearch && matchesIndustry && matchesPeriod && matchesRating;
+      const isSample = Boolean(r.is_validation_sample || r.is_gold_labeled);
+      const matchesValidation =
+        selectedValidation === "all" ||
+        (selectedValidation === "validation_only" && isSample) ||
+        (selectedValidation === "regular" && !isSample);
+
+      return (
+        matchesSearch &&
+        matchesIndustry &&
+        matchesPeriod &&
+        matchesRating &&
+        matchesValidation
+      );
     });
-  }, [reviews, searchQuery, selectedIndustry, selectedPeriod, selectedRating]);
+  }, [
+    reviews,
+    searchQuery,
+    selectedIndustry,
+    selectedPeriod,
+    selectedRating,
+    selectedValidation,
+  ]);
 
   // Data Mahasiswa Grouping
   const studentsData = useMemo(() => {
@@ -117,13 +226,17 @@ export default function AdminDashboard({
       );
       const latest = studentReviews[0];
       const avgRating =
-        studentReviews.reduce((sum, r) => sum + r.rating, 0) / studentReviews.length;
+        studentReviews.reduce(
+          (sum, r) => sum + (r.satisfaction_rating || r.rating || 3),
+          0
+        ) / studentReviews.length;
 
       return {
         nim,
         reviews: studentReviews,
         reviewCount: studentReviews.length,
-        latestIndustry: latest.industry?.name || latest.custom_industry_name || "Lainnya",
+        latestIndustry:
+          sanitizeCompanyName(latest.custom_industry_name || latest.industry?.name) || "Lainnya",
         latestPeriod: latest.period,
         latestDivision: latest.division,
         averageRating: Number(avgRating.toFixed(1)),
@@ -153,10 +266,13 @@ export default function AdminDashboard({
     >();
 
     initialIndustries.forEach((ind) => {
-      const isCustomDefault = ind.id === "00000000-0000-0000-0000-000000000001";
+      const isCustomDefault =
+        ind.id === "00000000-0000-0000-0000-000000000001" ||
+        ind.name.toLowerCase().includes("kurasi");
       if (!isCustomDefault) {
-        map.set(ind.name.toLowerCase().trim(), {
-          name: ind.name,
+        const cleaned = sanitizeCompanyName(ind.name);
+        map.set(cleaned.toLowerCase().trim(), {
+          name: cleaned,
           isOfficial: true,
           reviews: [],
         });
@@ -164,11 +280,16 @@ export default function AdminDashboard({
     });
 
     reviews.forEach((r) => {
-      const companyName = r.industry?.name || r.custom_industry_name || "Lainnya";
+      const isCustom = Boolean(
+        r.custom_industry_name ||
+        r.industry_id === "00000000-0000-0000-0000-000000000001" ||
+        r.industry?.name?.toLowerCase().includes("kurasi")
+      );
+      // Prioritaskan nama kustom yang diketik mahasiswa dan bersihkan teks penampung
+      const companyName =
+        sanitizeCompanyName(r.custom_industry_name || r.industry?.name) || "Lainnya";
       const key = companyName.toLowerCase().trim();
-      const isOfficial =
-        !r.custom_industry_name &&
-        r.industry_id !== "00000000-0000-0000-0000-000000000001";
+      const isOfficial = !isCustom;
 
       if (!map.has(key)) {
         map.set(key, {
@@ -184,7 +305,10 @@ export default function AdminDashboard({
       const revs = item.reviews;
       const avg =
         revs.length > 0
-          ? revs.reduce((sum, r) => sum + r.rating, 0) / revs.length
+          ? revs.reduce(
+              (sum, r) => sum + (r.satisfaction_rating || r.rating || 3),
+              0
+            ) / revs.length
           : 0;
 
       const divCounts = new Map<string, number>();
@@ -518,20 +642,24 @@ export default function AdminDashboard({
               </div>
 
               {/* Skylearn Stat Badges (Soft Tints) */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-xs font-bold text-[#1D4ED8]">
                   Total: {totalReviews} Ulasan
                 </span>
+                <span className="px-3 py-1 rounded-full bg-[#DCFCE7] border border-[#BBF7D0] text-xs font-bold text-[#166534] flex items-center gap-1">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A]" />
+                  Sampel Validasi: {validationSamplesCount} ulasan
+                </span>
                 <span className="px-3 py-1 rounded-full bg-[#FEF3C7] border border-[#FDE68A] text-xs font-bold text-[#D97706] flex items-center gap-1">
                   <Star className="h-3 w-3 fill-[#FBBF24] text-[#D97706]" />
-                  {averageRating} / 5
+                  Kepuasan: {averageRating} / 3
                 </span>
               </div>
             </div>
           </div>
 
           {/* ==================================================================== */}
-          {/* TAB 1: DATA ULASAN */}
+          {/* TAB 1: DATA ULASAN (PRD v1.5) */}
           {/* ==================================================================== */}
           {activeTab === "ulasan" && (
             <div className="flex-1 flex flex-col min-h-0 bg-white rounded-[18px] border border-[#E2E8F0] shadow-sm overflow-hidden">
@@ -539,19 +667,19 @@ export default function AdminDashboard({
               <div className="shrink-0 p-3.5 border-b border-[#E2E8F0] bg-white space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs sm:text-sm font-display font-bold text-[#0F172A]">
-                    Daftar Ulasan Pengalaman Magang
+                    Daftar Ulasan Pengalaman Magang (Rating Kepuasan 1–3 sebagai Proksi Sentimen)
                   </span>
                 </div>
 
                 {/* Filter Toolbar Sejajar (Horizontal Grid - Skylearn Inputs) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                   <div className="relative sm:col-span-2 lg:col-span-1">
                     <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#94A3B8]" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Cari NIM / kata kunci..."
+                      placeholder="Cari NIM, industri, cabang..."
                       className="w-full pl-8.5 pr-2.5 py-1.5 text-xs rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-hidden focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] transition-all"
                     />
                   </div>
@@ -587,12 +715,20 @@ export default function AdminDashboard({
                     onChange={(e) => setSelectedRating(e.target.value)}
                     className="w-full px-2.5 py-1.5 text-xs rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-hidden cursor-pointer"
                   >
-                    <option value="all">Semua Rating</option>
-                    <option value="5">Bintang 5 ★</option>
-                    <option value="4">Bintang 4 ★</option>
-                    <option value="3">Bintang 3 ★</option>
-                    <option value="2">Bintang 2 ★</option>
-                    <option value="1">Bintang 1 ★</option>
+                    <option value="all">Semua Kepuasan</option>
+                    <option value="3">3 - Memuaskan (Positif)</option>
+                    <option value="2">2 - Cukup (Netral)</option>
+                    <option value="1">1 - Kurang memuaskan (Negatif)</option>
+                  </select>
+
+                  <select
+                    value={selectedValidation}
+                    onChange={(e) => setSelectedValidation(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-hidden cursor-pointer"
+                  >
+                    <option value="all">Semua Status Validasi</option>
+                    <option value="validation_only">⭐ Sampel Validasi ({validationSamplesCount})</option>
+                    <option value="regular">Data Reguler</option>
                   </select>
                 </div>
               </div>
@@ -602,62 +738,121 @@ export default function AdminDashboard({
                 <table className="w-full text-left text-xs text-[#0F172A] border-collapse">
                   <thead className="sticky top-0 bg-[#F8FAFC] text-[10px] font-display font-bold text-[#475569] uppercase tracking-wider border-b border-[#E2E8F0] z-10 shadow-2xs">
                     <tr>
-                      <th className="py-2.5 px-3.5 w-12 text-center whitespace-nowrap">NO</th>
-                      <th className="py-2.5 px-3.5 whitespace-nowrap">NIM</th>
-                      <th className="py-2.5 px-3.5 whitespace-nowrap">INDUSTRI & DIVISI</th>
-                      <th className="py-2.5 px-3.5 whitespace-nowrap">PERIODE</th>
-                      <th className="py-2.5 px-3.5 text-center whitespace-nowrap">RATING</th>
-                      <th className="py-2.5 px-3.5 min-w-[280px]">ULASAN MAHASISWA</th>
+                      <th className="py-2.5 px-3 w-10 text-center whitespace-nowrap">NO</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">NIM</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">INDUSTRI, CABANG & DIVISI</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">PERIODE</th>
+                      <th className="py-2.5 px-3 text-center whitespace-nowrap">KEPUASAN (1–3)</th>
+                      <th className="py-2.5 px-3 min-w-[260px]">ULASAN MAHASISWA</th>
+                      <th className="py-2.5 px-3 text-center whitespace-nowrap">SAMPEL VALIDASI (ANOTASI)</th>
                     </tr>
                   </thead>
 
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {filteredReviews.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-12 text-center text-[#94A3B8] text-xs font-body">
+                        <td colSpan={7} className="py-12 text-center text-[#94A3B8] text-xs font-body">
                           Belum ada data ulasan yang sesuai dengan filter pencarian.
                         </td>
                       </tr>
                     ) : (
                       filteredReviews.map((item, idx) => {
                         const industryTitle =
-                          item.industry?.name || item.custom_industry_name || "Lainnya";
+                          sanitizeCompanyName(
+                            item.custom_industry_name || item.industry?.name
+                          ) || "Lainnya";
+                        const satRating = item.satisfaction_rating || item.rating || 3;
+                        const isSample = Boolean(item.is_validation_sample || item.is_gold_labeled);
 
                         return (
                           <tr key={item.id} className="hover:bg-[#F8FAFC] transition-colors">
-                            <td className="py-2.5 px-3.5 text-center text-[#94A3B8] font-mono text-xs">
+                            <td className="py-2.5 px-3 text-center text-[#94A3B8] font-mono text-xs">
                               {idx + 1}
                             </td>
-                            <td className="py-2.5 px-3.5 font-mono font-bold text-[#0F172A] whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-mono font-bold text-[#0F172A] whitespace-nowrap">
                               {item.nim}
                             </td>
-                            <td className="py-2.5 px-3.5">
-                              <div className="font-display font-bold text-[#0F172A] text-xs">
-                                {industryTitle}
+                            <td className="py-2.5 px-3">
+                              <div className="font-display font-bold text-[#0F172A] text-xs flex items-center gap-1.5 flex-wrap">
+                                <span>{industryTitle}</span>
                                 {item.custom_industry_name && (
-                                  <span className="ml-1.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.2 text-[10px] font-bold">
+                                  <span className="rounded-full bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.2 text-[10px] font-bold">
                                     Kustom
                                   </span>
                                 )}
                               </div>
+                              {item.branch && (
+                                <div className="text-[11px] text-[#2563EB] font-medium mt-0.5">
+                                  📍 {item.branch}
+                                </div>
+                              )}
                               <div className="text-[11px] text-[#475569] mt-0.5">{item.division}</div>
                             </td>
-                            <td className="py-2.5 px-3.5 whitespace-nowrap text-xs text-[#475569]">
+                            <td className="py-2.5 px-3 whitespace-nowrap text-xs text-[#475569]">
                               {item.period}
                             </td>
-                            <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] px-2.5 py-0.5 text-xs font-bold">
-                                <Star className="h-3 w-3 fill-[#FBBF24] text-[#D97706]" />
-                                {item.rating}
-                              </span>
+                            <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                              {satRating === 3 ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0] px-2.5 py-0.5 text-[11px] font-bold" title="Memuaskan (Dipetakan ke Positif saat Analisis)">
+                                  <Star className="h-3 w-3 fill-[#22C55E] text-[#16A34A]" />
+                                  3 - Memuaskan
+                                </span>
+                              ) : satRating === 2 ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] px-2.5 py-0.5 text-[11px] font-bold" title="Cukup (Dipetakan ke Netral saat Analisis)">
+                                  <Star className="h-3 w-3 fill-[#FBBF24] text-[#D97706]" />
+                                  2 - Cukup
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#FEE2E2] text-[#991B1B] border border-[#FECACA] px-2.5 py-0.5 text-[11px] font-bold" title="Kurang memuaskan (Dipetakan ke Negatif saat Analisis)">
+                                  <Star className="h-3 w-3 fill-[#EF4444] text-[#DC2626]" />
+                                  1 - Kurang
+                                </span>
+                              )}
                             </td>
-                            <td className="py-2.5 px-3.5">
+                            <td className="py-2.5 px-3">
                               <p className="leading-relaxed text-[#0F172A] text-xs line-clamp-2 hover:line-clamp-none transition-all">
                                 {item.review}
                               </p>
                               <span className="text-[10px] text-[#94A3B8] block mt-0.5">
                                 {item.review.length} karakter
                               </span>
+                            </td>
+                            <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                              <div className="flex flex-col items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleValidation(item.id, !isSample)}
+                                  disabled={updatingId === item.id}
+                                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
+                                    isSample
+                                      ? "bg-[#DBEAFE] text-[#1D4ED8] border-[#93C5FD] hover:bg-[#BFDBFE]"
+                                      : "bg-[#F8FAFC] text-[#64748B] border-[#CBD5E1] hover:bg-[#E2E8F0]"
+                                  }`}
+                                  title="Tandai untuk sampel validasi anotasi independen 30-50 ulasan (PRD v1.5)"
+                                >
+                                  {isSample ? "⭐ Sampel Validasi" : "+ Sampel Validasi"}
+                                </button>
+
+                                {isSample && (
+                                  <select
+                                    value={item.independent_label || item.manual_label || ""}
+                                    onChange={(e) =>
+                                      handleSetIndependentLabel(
+                                        item.id,
+                                        (e.target.value as SentimentType) || null
+                                      )
+                                    }
+                                    disabled={updatingId === item.id}
+                                    className="text-[10px] py-0.5 px-1.5 border border-[#CBD5E1] rounded-[6px] bg-white text-[#0F172A] cursor-pointer"
+                                    title="Label anotator independen (tanpa melihat rating kepuasan) untuk validasi Cohen's Kappa"
+                                  >
+                                    <option value="">-- Anotator --</option>
+                                    <option value="positif">Positif</option>
+                                    <option value="netral">Netral</option>
+                                    <option value="negatif">Negatif</option>
+                                  </select>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         );
@@ -963,7 +1158,9 @@ export default function AdminDashboard({
                   <div className="flex items-center justify-between flex-wrap gap-1">
                     <div>
                       <span className="font-display font-bold text-xs text-[#0F172A]">
-                        {rev.industry?.name || rev.custom_industry_name || "Lainnya"}
+                        {sanitizeCompanyName(
+                          rev.custom_industry_name || rev.industry?.name
+                        ) || "Lainnya"}
                       </span>
                       <span className="text-[11px] text-[#475569] block">{rev.division}</span>
                     </div>
@@ -972,10 +1169,16 @@ export default function AdminDashboard({
                       <span className="text-[11px] font-semibold text-[#475569] bg-white border border-[#E2E8F0] rounded-full px-2 py-0.5">
                         {rev.period}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] px-2 py-0.5 text-xs font-bold">
-                        <Star className="h-3 w-3 fill-[#FBBF24] text-[#D97706]" />
-                        {rev.rating} / 5
-                      </span>
+                      {(() => {
+                        const sat = rev.satisfaction_rating || rev.rating || 3;
+                        const label = sat === 3 ? "Memuaskan" : sat === 2 ? "Cukup" : "Kurang";
+                        return (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] px-2 py-0.5 text-xs font-bold" title={`Rating kepuasan ${sat} dari 3`}>
+                            <Star className="h-3 w-3 fill-[#FBBF24] text-[#D97706]" />
+                            {sat} / 3 ({label})
+                          </span>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -1057,10 +1260,16 @@ export default function AdminDashboard({
                       <span className="text-[11px] font-semibold text-[#475569] bg-white border border-[#E2E8F0] rounded-full px-2 py-0.5">
                         {rev.period}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] px-2 py-0.5 text-xs font-bold">
-                        <Star className="h-3 w-3 fill-[#FBBF24] text-[#D97706]" />
-                        {rev.rating} / 5
-                      </span>
+                      {(() => {
+                        const sat = rev.satisfaction_rating || rev.rating || 3;
+                        const label = sat === 3 ? "Memuaskan" : sat === 2 ? "Cukup" : "Kurang";
+                        return (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] px-2 py-0.5 text-xs font-bold" title={`Rating kepuasan ${sat} dari 3`}>
+                            <Star className="h-3 w-3 fill-[#FBBF24] text-[#D97706]" />
+                            {sat} / 3 ({label})
+                          </span>
+                        );
+                      })()}
                     </div>
                   </div>
 
