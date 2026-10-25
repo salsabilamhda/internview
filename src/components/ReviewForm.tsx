@@ -452,7 +452,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               maxLength={150}
               value={branch}
               onChange={(e) => setBranch(e.target.value)}
-              placeholder="Lokasi atau kota kantor cabang (opsional)..."
+              placeholder="Masukkan lokasi atau kantor cabang..."
               className="skylearn-input h-12 text-sm placeholder:text-[#94A3B8]"
             />
             <p className="mt-1 text-xs text-[#64748B] font-body">
@@ -552,7 +552,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               rows={5}
               value={review}
               onChange={(e) => setReview(e.target.value)}
-              placeholder="Tuliskan ulasan pengalaman magangmu di sini (minimal 50 karakter)..."
+              placeholder="Tuliskan pengalaman magangmu di sini..."
               className="skylearn-input text-base placeholder:text-[#94A3B8] resize-y min-h-[140px] leading-relaxed"
             />
           </div>
