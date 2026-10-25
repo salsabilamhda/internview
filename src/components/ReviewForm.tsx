@@ -206,7 +206,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                 }
               }}
               onChange={(e) => setNim(e.target.value.replace(/\D/g, ""))}
-              placeholder="Contoh: 2141720099"
+              placeholder="Masukkan NIM..."
               className="skylearn-input h-12 text-base placeholder:text-[#94A3B8]"
             />
           </div>
@@ -253,7 +253,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                   onFocus={() => {
                     setIsDropdownOpen(true);
                   }}
-                  placeholder="Ketik nama perusahaan untuk mencari (misal: PLN, Telkom, dsb)..."
+                  placeholder="Ketik untuk mencari nama perusahaan..."
                   className="skylearn-input h-12 pr-16 text-sm cursor-text bg-white"
                 />
 
@@ -426,7 +426,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                 maxLength={150}
                 value={customIndustryName}
                 onChange={(e) => setCustomIndustryName(e.target.value)}
-                placeholder="Contoh: PT Inovasi Maju Digital / Diskominfo Kota Malang"
+                placeholder="Nama perusahaan atau instansi..."
                 className="skylearn-input h-12 bg-white"
               />
               <p className="mt-1.5 text-xs text-[#64748B] font-body">
@@ -452,7 +452,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               maxLength={150}
               value={branch}
               onChange={(e) => setBranch(e.target.value)}
-              placeholder="Contoh: Kantor Pusat Jakarta, Cabang Malang, Surabaya, dsb."
+              placeholder="Lokasi atau kota kantor cabang (opsional)..."
               className="skylearn-input h-12 text-sm placeholder:text-[#94A3B8]"
             />
             <p className="mt-1 text-xs text-[#64748B] font-body">
@@ -518,7 +518,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                 maxLength={100}
                 value={customDivisionName}
                 onChange={(e) => setCustomDivisionName(e.target.value)}
-                placeholder="Contoh: Game Developer, Content Creator, Technical Writer, IT Consultant, dsb"
+                placeholder="Nama posisi atau peran magang..."
                 className="skylearn-input h-12 bg-white"
               />
               <p className="mt-1.5 text-xs text-[#64748B] font-body">
@@ -552,7 +552,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               rows={5}
               value={review}
               onChange={(e) => setReview(e.target.value)}
-              placeholder="Ceritakan bagaimana pengalamanmu selama magang, seperti lingkungan kerja, kegiatan yang dilakukan, pembimbing, atau hal lain yang menurutmu berkesan (minimal 50 karakter)..."
+              placeholder="Tuliskan ulasan pengalaman magangmu di sini (minimal 50 karakter)..."
               className="skylearn-input text-base placeholder:text-[#94A3B8] resize-y min-h-[140px] leading-relaxed"
             />
           </div>
