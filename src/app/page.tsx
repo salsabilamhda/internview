@@ -64,9 +64,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 2: 3 MANFAAT UTAMA — Tepat 1 Layar Penuh */}
-      <section className="relative min-h-[calc(100dvh-4rem)] sm:min-h-[calc(100dvh-5rem)] flex flex-col justify-center items-center py-8 sm:py-12 px-4 sm:px-8 lg:px-12 bg-white border-t border-slate-100">
-        <div className="w-full max-w-5xl mx-auto my-auto">
+      {/* SECTION 2: 3 MANFAAT UTAMA — Tepat 1 Layar Penuh dengan Animasi Ambient Glow & Kartu Interaktif */}
+      <section className="relative min-h-[calc(100dvh-4rem)] sm:min-h-[calc(100dvh-5rem)] flex flex-col justify-center items-center py-10 sm:py-16 px-4 sm:px-8 lg:px-12 bg-white border-t border-slate-100 overflow-hidden">
+        {/* Subtle Tech Dot Pattern Texture di Background */}
+        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,#000_60%,transparent_100%)] opacity-35 pointer-events-none" />
+
+        {/* Ambient Glow Orbs Halus (Pendaran Lembut di Belakang Kartu) */}
+        <div className="absolute top-1/4 -left-20 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-blue-100/70 blur-[110px] pointer-events-none animate-subtle-glow" />
+        <div className="absolute bottom-1/4 -right-20 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-emerald-100/60 blur-[110px] pointer-events-none animate-subtle-glow [animation-delay:2s]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-amber-50/60 blur-[130px] pointer-events-none" />
+
+        <div className="w-full max-w-5xl mx-auto my-auto relative z-10">
           <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-9">
             <h2 className="font-display font-black text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
               Kenapa Harus Berbagi Ulasan?
@@ -77,11 +85,18 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-            <div className="card-interactive p-6 sm:p-7">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 mb-4 transition-transform duration-300 group-hover:scale-110">
+            {/* Kartu 1: Bantu Rekan Mahasiswa */}
+            <div className="group relative bg-white/90 backdrop-blur-xs rounded-[22px] border border-slate-200/80 p-6 sm:p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-blue-500/10 hover:border-blue-300 overflow-hidden cursor-default animate-float-1">
+              {/* Garis Aksen Gradien Atas */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-400 via-blue-500 to-indigo-500 opacity-80 group-hover:h-1.5 transition-all duration-300" />
+              
+              {/* Watermark Icon Transparan di Sudut */}
+              <GraduationCap className="absolute -bottom-3 -right-3 h-24 w-24 text-blue-500/[0.04] group-hover:text-blue-500/[0.09] group-hover:scale-110 transition-all duration-500 pointer-events-none" />
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 mb-4 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white group-hover:rotate-3 shadow-xs">
                 <GraduationCap className="h-6 w-6" />
               </div>
-              <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A]">
+              <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A] group-hover:text-blue-700 transition-colors">
                 Bantu Rekan Mahasiswa
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed font-body">
@@ -89,11 +104,18 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="card-interactive p-6 sm:p-7">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 mb-4 transition-transform duration-300 group-hover:scale-110">
+            {/* Kartu 2: Evaluasi Mitra Industri */}
+            <div className="group relative bg-white/90 backdrop-blur-xs rounded-[22px] border border-slate-200/80 p-6 sm:p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-300 overflow-hidden cursor-default animate-float-2">
+              {/* Garis Aksen Gradien Atas */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 opacity-80 group-hover:h-1.5 transition-all duration-300" />
+
+              {/* Watermark Icon Transparan di Sudut */}
+              <Building2 className="absolute -bottom-3 -right-3 h-24 w-24 text-emerald-500/[0.04] group-hover:text-emerald-500/[0.09] group-hover:scale-110 transition-all duration-500 pointer-events-none" />
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-4 transition-all duration-300 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white group-hover:-rotate-3 shadow-xs">
                 <Building2 className="h-6 w-6" />
               </div>
-              <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A]">
+              <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A] group-hover:text-emerald-700 transition-colors">
                 Evaluasi Mitra Industri
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed font-body">
@@ -101,11 +123,18 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="card-interactive p-6 sm:p-7">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 mb-4 transition-transform duration-300 group-hover:scale-110">
+            {/* Kartu 3: Privasi Terlindungi */}
+            <div className="group relative bg-white/90 backdrop-blur-xs rounded-[22px] border border-slate-200/80 p-6 sm:p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-amber-500/10 hover:border-amber-300 overflow-hidden cursor-default animate-float-3">
+              {/* Garis Aksen Gradien Atas */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 opacity-80 group-hover:h-1.5 transition-all duration-300" />
+
+              {/* Watermark Icon Transparan di Sudut */}
+              <ShieldCheck className="absolute -bottom-3 -right-3 h-24 w-24 text-amber-500/[0.04] group-hover:text-amber-500/[0.09] group-hover:scale-110 transition-all duration-500 pointer-events-none" />
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 mb-4 transition-all duration-300 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-white group-hover:rotate-3 shadow-xs">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A]">
+              <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A] group-hover:text-amber-700 transition-colors">
                 Privasi Terlindungi
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed font-body">
@@ -153,27 +182,33 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* CTA BANNER DENGAN GLOW */}
-          <div className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 p-7 sm:p-11 text-center text-white shadow-xl shadow-blue-600/20">
+          {/* CTA BANNER - STANDAR WCAG AAA (Kontras Tinggi & Ramah Aksesibilitas) */}
+          <div className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#1E3A8A] border border-blue-700/60 p-8 sm:p-12 text-center shadow-xl shadow-blue-900/15">
             {/* Ambient subtle light glow in background */}
-            <div className="absolute -top-24 -right-24 h-56 w-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-sky-400/20 blur-2xl pointer-events-none" />
+            <div className="absolute -top-20 -right-20 h-52 w-52 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+            <div className="absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-blue-400/20 blur-2xl pointer-events-none" />
 
             <div className="relative z-10 max-w-xl mx-auto">
-              <h2 className="text-xl sm:text-3xl font-display font-extrabold tracking-tight">
+              <h2
+                style={{ color: "#ffffff" }}
+                className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight leading-snug"
+              >
                 Punya Pengalaman Magang untuk Dibagikan?
               </h2>
-              <p className="mt-2 text-xs sm:text-sm text-blue-100 font-body">
+              <p
+                style={{ color: "#f8fafc" }}
+                className="mt-3 text-sm sm:text-base font-body leading-relaxed max-w-lg mx-auto"
+              >
                 Hanya butuh beberapa menit untuk membantu rekan mahasiswa lainnya mendapatkan informasi terbaik.
               </p>
 
-              <div className="mt-6 flex justify-center">
+              <div className="mt-7 flex justify-center">
                 <Link
                   href="/review"
-                  className="inline-flex items-center gap-2 rounded-[14px] bg-white px-7 py-3.5 text-sm font-bold text-blue-700 hover:bg-blue-50 shadow-md transition-all hover:scale-105 active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm sm:text-base font-bold text-[#1E3A8A] hover:bg-slate-50 shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <span>Mulai Isi Ulasan</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 text-[#1E3A8A]" />
                 </Link>
               </div>
             </div>
