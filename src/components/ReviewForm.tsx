@@ -183,8 +183,8 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
       {/* SECTION 1: Identitas Mahasiswa */}
       <div className="skylearn-card p-6 sm:p-7 relative z-10">
-        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
+        <div className="flex items-center gap-2.5 sm:gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <span className="flex h-7 w-7 shrink-0 aspect-square items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             1
           </span>
           <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
@@ -229,8 +229,8 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
           isDropdownOpen || isPeriodOpen || isDivisionOpen ? "z-30" : "z-20"
         }`}
       >
-        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
+        <div className="flex items-center gap-2.5 sm:gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <span className="flex h-7 w-7 shrink-0 aspect-square items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             2
           </span>
           <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
@@ -612,17 +612,19 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
       {/* SECTION 3: Ulasan Pengalaman (PRD v1.5 Seksi 10) */}
       <div className="skylearn-card p-6 sm:p-7 relative z-10">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <span className="flex h-7 w-7 shrink-0 aspect-square items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
               3
             </span>
             <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
               Ceritakan Pengalamanmu
             </h2>
           </div>
-          <span className="rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] px-3 py-1 text-xs font-normal">
-            Minimal 50 Karakter
+          <span className="self-start sm:self-auto pl-[38px] sm:pl-0 shrink-0">
+            <span className="inline-flex items-center rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] px-3 py-0.5 text-xs font-normal whitespace-nowrap">
+              Minimal 50 Karakter
+            </span>
           </span>
         </div>
 
@@ -678,12 +680,12 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
       {/* SECTION 4: Rating Kepuasan Pengalaman Magang (PRD v1.5 Seksi 9) */}
       <div className="skylearn-card p-6 sm:p-7 relative z-0">
-        <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <span className="flex h-7 w-7 shrink-0 aspect-square items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8] mt-0.5 sm:mt-0">
             4
           </span>
-          <div>
-            <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A] leading-snug">
               Seberapa puas kamu dengan pengalaman magangmu di industri ini?
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5 font-body">

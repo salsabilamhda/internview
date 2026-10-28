@@ -51,7 +51,7 @@ export default function HomePage() {
           <div className="mt-7 sm:mt-9 flex justify-center">
             <Link
               href="/review"
-              className="inline-flex items-center justify-center rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm sm:text-base font-semibold px-8 sm:px-9 h-12 sm:h-13 shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/35 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center justify-center rounded-full bg-[#3B82F6] hover:bg-[#1D4ED8] text-white text-sm sm:text-base font-semibold px-8 sm:px-9 h-12 sm:h-13 shadow-md shadow-[#3B82F6]/25 hover:shadow-lg hover:shadow-[#3B82F6]/35 transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <span>Tulis ulasan sekarang</span>
             </Link>
