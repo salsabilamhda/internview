@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
   Loader2,
   ChevronDown,
   Check,
@@ -76,6 +77,28 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  // Pop Up Peringatan Validasi (Mandatory Fields)
+  interface ValidationErrorItem {
+    targetId: string;
+    fieldLabel: string;
+    errorMessage: string;
+  }
+  const [validationErrors, setValidationErrors] = useState<ValidationErrorItem[]>([]);
+  const [showValidationModal, setShowValidationModal] = useState(false);
+
+  const handleGoToField = (targetId: string) => {
+    setShowValidationModal(false);
+    setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLButtonElement) {
+          el.focus();
+        }
+      }
+    }, 150);
+  };
+
   // Deteksi  // Apakah user memilih "Lainnya"
   const isCustomIndustry =
     industryId === "custom" ||
@@ -102,37 +125,100 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
     e.preventDefault();
     setErrorMessage(null);
 
-    // Validasi Sisi Klien Sederhana (Dengan nada ramah Skylearn)
-    if (!nim || nim.length < 8) {
-      setErrorMessage("Yuk periksa kembali NIM kamu. Format NIM biasanya minimal 8 digit angka.");
-      return;
+    // Kumpulkan seluruh kolom mandatory yang belum terisi
+    const errors: ValidationErrorItem[] = [];
+
+    // 1. NIM (Wajib)
+    if (!nim || !nim.trim()) {
+      errors.push({
+        targetId: "nim",
+        fieldLabel: "Nomor Induk Mahasiswa (NIM)",
+        errorMessage: "NIM wajib diisi minimal 8 digit angka.",
+      });
+    } else if (nim.trim().length < 8) {
+      errors.push({
+        targetId: "nim",
+        fieldLabel: "Nomor Induk Mahasiswa (NIM)",
+        errorMessage: `NIM saat ini ${nim.trim().length} digit. Format NIM harus minimal 8 digit angka.`,
+      });
     }
+
+    // 2. Perusahaan / Industri Mitra (Wajib)
     if (!industryId) {
-      setErrorMessage("Pilih nama industri atau perusahaan tempat kamu magang ya.");
-      return;
+      errors.push({
+        targetId: "industry",
+        fieldLabel: "Perusahaan / Industri Mitra",
+        errorMessage: "Pilih nama industri atau perusahaan tempat kamu magang.",
+      });
+    } else if (isCustomIndustry && (!customIndustryName || customIndustryName.trim().length < 2)) {
+      errors.push({
+        targetId: "custom_industry",
+        fieldLabel: "Nama Perusahaan / Instansi (Lainnya)",
+        errorMessage: "Tuliskan nama perusahaan atau instansi tempat magangmu.",
+      });
     }
-    if (isCustomIndustry && (!customIndustryName || customIndustryName.trim().length < 2)) {
-      setErrorMessage("Tuliskan nama perusahaan atau instansi tempat magangmu.");
-      return;
+
+    // 3. Periode Magang (Wajib)
+    if (!period) {
+      errors.push({
+        targetId: "period-button",
+        fieldLabel: "Periode Magang",
+        errorMessage: "Pilih periode waktu magang Anda.",
+      });
     }
+
+    // 4. Divisi / Posisi Magang (Wajib)
     if (!division) {
-      setErrorMessage("Pilih divisi atau posisi kerja yang kamu jalani selama magang.");
-      return;
+      errors.push({
+        targetId: "division-button",
+        fieldLabel: "Divisi / Posisi Magang",
+        errorMessage: "Pilih divisi atau posisi kerja selama magang.",
+      });
+    } else if (isCustomDivision && (!customDivisionName || customDivisionName.trim().length < 2)) {
+      errors.push({
+        targetId: "custom_division",
+        fieldLabel: "Nama Posisi / Peran Magang (Lainnya)",
+        errorMessage: "Tuliskan peran kerja atau posisi spesifik kamu.",
+      });
     }
-    if (isCustomDivision && (!customDivisionName || customDivisionName.trim().length < 2)) {
-      setErrorMessage("Tuliskan posisi atau peran kerjamu selama magang.");
-      return;
+
+    // 5. Ulasan Pengalaman Magang (Wajib, Minimal 50 Karakter)
+    if (!review.trim()) {
+      errors.push({
+        targetId: "review",
+        fieldLabel: "Ceritakan Pengalamanmu (Ulasan)",
+        errorMessage: "Ulasan wajib diisi minimal 50 karakter.",
+      });
+    } else if (review.trim().length < 50) {
+      errors.push({
+        targetId: "review",
+        fieldLabel: "Ceritakan Pengalamanmu (Ulasan)",
+        errorMessage: `Ulasan baru ${review.trim().length} karakter. Kurang ${50 - review.trim().length} karakter lagi agar memenuhi syarat minimal 50 karakter.`,
+      });
     }
+
+    // 6. Rating Kepuasan Magang (Wajib)
     if (rating === 0) {
-      setErrorMessage("Silakan pilih tingkat kepuasan magangmu terlebih dahulu.");
-      return;
+      errors.push({
+        targetId: "rating-section",
+        fieldLabel: "Tingkat Kepuasan Magang",
+        errorMessage: "Pilih salah satu tingkat kepuasan (Kurang memuaskan, Cukup, atau Memuaskan).",
+      });
     }
-    if (!isReviewLengthValid) {
-      setErrorMessage(`Ulasanmu baru ${reviewCharCount} karakter. Yuk ceritakan sedikit lagi sampai minimal 50 karakter!`);
-      return;
-    }
+
+    // 7. Pernyataan Kejujuran (Wajib)
     if (!consent) {
-      setErrorMessage("Jangan lupa centang pernyataan kejujuran sebelum mengirim ulasan.");
+      errors.push({
+        targetId: "consent-checkbox",
+        fieldLabel: "Pernyataan Kejujuran",
+        errorMessage: "Centang kotak persetujuan kejujuran pengisian ulasan.",
+      });
+    }
+
+    // Jika ada kolom mandatory yang belum lengkap, munculkan Pop Up Peringatan!
+    if (errors.length > 0) {
+      setValidationErrors(errors);
+      setShowValidationModal(true);
       return;
     }
 
@@ -169,7 +255,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form noValidate onSubmit={handleSubmit} className="space-y-6">
       {/* Alert Error Message Gentle Coral */}
       {errorMessage && (
         <div className="rounded-[18px] border-2 border-[#F87171] bg-[#FEE2E2] p-4 text-[#0F172A] text-sm flex items-start gap-3 animate-in fade-in duration-200">
@@ -631,7 +717,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
         <div className="mt-5 space-y-4">
           <div className="relative">
             <textarea
-              required
+              id="review"
               rows={5}
               value={review}
               onChange={(e) => setReview(e.target.value)}
@@ -679,7 +765,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       </div>
 
       {/* SECTION 4: Rating Kepuasan Pengalaman Magang (PRD v1.5 Seksi 9) */}
-      <div className="skylearn-card p-6 sm:p-7 relative z-0">
+      <div id="rating-section" className="skylearn-card p-6 sm:p-7 relative z-0">
         <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 border-b border-[#E2E8F0] pb-3.5">
           <span className="flex h-7 w-7 shrink-0 aspect-square items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8] mt-0.5 sm:mt-0">
             4
@@ -769,8 +855,8 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       <div className="skylearn-card p-5 sm:p-6 relative z-0">
         <label className="flex items-start sm:items-center gap-3 cursor-pointer select-none">
           <input
+            id="consent-checkbox"
             type="checkbox"
-            required
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
             className="h-5 w-5 mt-0.5 sm:mt-0 rounded-[6px] border-[#CBD5E1] text-[#3B82F6] focus:ring-[#3B82F6] cursor-pointer shrink-0"
@@ -785,7 +871,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       <div className="pt-2">
         <button
           type="submit"
-          disabled={isLoading || !isReviewLengthValid || !consent || rating === 0}
+          disabled={isLoading}
           className="skylearn-btn-primary w-full h-14 text-base font-bold tracking-wide cursor-pointer disabled:opacity-50"
         >
           {isLoading ? (
@@ -801,6 +887,93 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
           )}
         </button>
       </div>
+
+      {/* POP UP PERINGATAN (Modal Peringatan Kolom Mandatory Belum Lengkap) */}
+      {showValidationModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/50 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-validation-title"
+          onClick={() => setShowValidationModal(false)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-[24px] bg-white p-6 sm:p-7 shadow-2xl border border-[#E2E8F0] animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Tombol Tutup X */}
+            <button
+              type="button"
+              onClick={() => setShowValidationModal(false)}
+              className="absolute top-4 right-4 p-2 text-[#94A3B8] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-full transition-colors cursor-pointer"
+              title="Tutup peringatan"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {/* Header Modal */}
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF2F2] border border-[#FEE2E2] text-[#EF4444]">
+                <AlertTriangle className="h-6 w-6 text-[#EF4444]" />
+              </div>
+              <div className="flex-1 min-w-0 pr-6">
+                <h3
+                  id="modal-validation-title"
+                  className="text-base sm:text-lg font-display font-bold text-[#0F172A] leading-snug"
+                >
+                  Kolom Wajib Belum Lengkap
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5 font-body">
+                  Ada {validationErrors.length} kolom wajib yang belum diisi atau belum memenuhi syarat:
+                </p>
+              </div>
+            </div>
+
+            {/* Daftar Kolom yang Belum Diisi */}
+            <div className="mt-4.5 space-y-2 max-h-[250px] overflow-y-auto pr-1">
+              {validationErrors.map((err, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => handleGoToField(err.targetId)}
+                  className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] transition-colors cursor-pointer group"
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EF4444] text-white text-[10px] font-bold mt-0.5">
+                    !
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-display font-bold text-[#991B1B] group-hover:text-[#7F1D1D] flex items-center justify-between">
+                      <span>{err.fieldLabel}</span>
+                      <span className="text-[10px] font-semibold text-[#B91C1C] opacity-80 group-hover:opacity-100">
+                        Isi &rarr;
+                      </span>
+                    </p>
+                    <p className="text-[11px] sm:text-xs text-[#B91C1C] mt-0.5 font-body leading-relaxed">
+                      {err.errorMessage}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Tombol Aksi */}
+            <div className="mt-5 pt-3 border-t border-[#F1F5F9] flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (validationErrors.length > 0) {
+                    handleGoToField(validationErrors[0].targetId);
+                  } else {
+                    setShowValidationModal(false);
+                  }
+                }}
+                className="w-full h-11 rounded-[14px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-display font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Lengkapi Sekarang</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 }
