@@ -256,17 +256,6 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-6">
-      {/* Alert Error Message Gentle Coral */}
-      {errorMessage && (
-        <div className="rounded-[18px] border-2 border-[#F87171] bg-[#FEE2E2] p-4 text-[#0F172A] text-sm flex items-start gap-3 animate-in fade-in duration-200">
-          <AlertCircle className="h-5 w-5 text-[#F87171] shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-display font-bold text-[#0F172A] text-sm">Periksa data Anda:</p>
-            <p className="text-xs sm:text-sm text-[#475569] mt-0.5 font-body">{errorMessage}</p>
-          </div>
-        </div>
-      )}
-
       {/* SECTION 1: Identitas Mahasiswa */}
       <div className="skylearn-card p-6 sm:p-7 relative z-10">
         <div className="flex items-center gap-2.5 sm:gap-3 border-b border-[#E2E8F0] pb-3.5">
@@ -969,6 +958,61 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                 className="w-full h-11 rounded-[14px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-display font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Lengkapi Sekarang</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* POP UP PERINGATAN (Modal Pesan Error Server / Duplikasi Ulasan) */}
+      {errorMessage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/50 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-server-error-title"
+          onClick={() => setErrorMessage(null)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-[24px] bg-white p-6 sm:p-7 shadow-2xl border border-[#FCA5A5] animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Tombol Tutup X */}
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="absolute top-4 right-4 p-2 text-[#94A3B8] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-full transition-colors cursor-pointer"
+              title="Tutup peringatan"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {/* Header Modal */}
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#EF4444]">
+                <AlertCircle className="h-6 w-6 text-[#EF4444]" />
+              </div>
+              <div className="flex-1 min-w-0 pr-4">
+                <h3
+                  id="modal-server-error-title"
+                  className="text-base sm:text-lg font-display font-bold text-[#0F172A] leading-snug"
+                >
+                  Periksa data Anda:
+                </h3>
+                <p className="text-xs sm:text-sm text-[#475569] mt-2 font-body leading-relaxed">
+                  {errorMessage}
+                </p>
+              </div>
+            </div>
+
+            {/* Tombol Aksi */}
+            <div className="mt-6 pt-4 border-t border-[#F1F5F9] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setErrorMessage(null)}
+                className="w-full sm:w-auto min-w-[120px] h-11 px-6 rounded-[14px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-display font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Mengerti</span>
               </button>
             </div>
           </div>
