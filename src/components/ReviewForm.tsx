@@ -478,7 +478,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 relative z-10">
             {/* Periode Magang */}
             <div className={`relative ${isPeriodOpen ? "z-30" : "z-10"}`} ref={periodRef}>
-              <label htmlFor="period-button" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
+              <label htmlFor="period-button" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5 flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#3B82F6]" />
                 Periode Magang <span className="text-[#F87171]">*</span>
               </label>
@@ -490,13 +490,14 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                   setIsDivisionOpen(false);
                   setIsDropdownOpen(false);
                 }}
-                className="skylearn-input h-14 w-full flex items-center justify-between text-base bg-white cursor-pointer px-4 text-left shadow-sm"
+                className="skylearn-input h-12 w-full flex items-center justify-between text-sm bg-white cursor-pointer px-3.5 text-left shadow-xs transition-colors hover:border-[#93C5FD]"
+                title={period || "Pilih Periode Magang"}
               >
-                <span className={period ? "text-[#0F172A] font-semibold" : "text-[#94A3B8]"}>
+                <span className={`truncate flex-1 mr-2 font-normal ${period ? "text-[#0F172A]" : "text-[#94A3B8]"}`}>
                   {period || "Pilih Periode Magang"}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-[#94A3B8] transition-transform duration-200 ${
+                  className={`h-4 w-4 shrink-0 text-[#94A3B8] transition-transform duration-200 ${
                     isPeriodOpen ? "rotate-180 text-[#1D4ED8]" : ""
                   }`}
                 />
@@ -514,14 +515,14 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                           setPeriod(p);
                           setIsPeriodOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-3 text-sm flex items-center justify-between transition-colors ${
+                        className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between transition-colors ${
                           isSelected
-                            ? "bg-[#EFF6FF] text-[#1D4ED8] font-bold"
+                            ? "bg-[#EFF6FF] text-[#1D4ED8] font-medium"
                             : "text-[#1E293B] hover:bg-[#F8FAFC]"
                         }`}
                       >
                         <span>{p}</span>
-                        {isSelected && <Check className="h-4 w-4 text-[#1D4ED8]" />}
+                        {isSelected && <Check className="h-4 w-4 shrink-0 text-[#1D4ED8]" />}
                       </button>
                     );
                   })}
@@ -531,7 +532,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
             {/* Divisi / Posisi Magang */}
             <div className={`relative ${isDivisionOpen ? "z-30" : "z-10"}`} ref={divisionRef}>
-              <label htmlFor="division-button" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
+              <label htmlFor="division-button" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5 flex items-center gap-2">
                 <Briefcase className="h-4 w-4 text-[#3B82F6]" />
                 Divisi / Posisi Magang <span className="text-[#F87171]">*</span>
               </label>
@@ -543,13 +544,14 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                   setIsPeriodOpen(false);
                   setIsDropdownOpen(false);
                 }}
-                className="skylearn-input h-14 w-full flex items-center justify-between text-base bg-white cursor-pointer px-4 text-left shadow-sm"
+                className="skylearn-input h-12 w-full flex items-center justify-between text-sm bg-white cursor-pointer px-3.5 text-left shadow-xs transition-colors hover:border-[#93C5FD]"
+                title={division || "-- Pilih Posisi / Bidang Kerja --"}
               >
-                <span className={division ? "text-[#0F172A] font-semibold" : "text-[#94A3B8]"}>
+                <span className={`truncate flex-1 mr-2 font-normal ${division ? "text-[#0F172A]" : "text-[#94A3B8]"}`}>
                   {division || "-- Pilih Posisi / Bidang Kerja --"}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-[#94A3B8] transition-transform duration-200 ${
+                  className={`h-4 w-4 shrink-0 text-[#94A3B8] transition-transform duration-200 ${
                     isDivisionOpen ? "rotate-180 text-[#1D4ED8]" : ""
                   }`}
                 />
@@ -567,14 +569,14 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
                           setDivision(d);
                           setIsDivisionOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-3 text-sm flex items-center justify-between transition-colors ${
+                        className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between transition-colors ${
                           isSelected
-                            ? "bg-[#EFF6FF] text-[#1D4ED8] font-bold"
+                            ? "bg-[#EFF6FF] text-[#1D4ED8] font-medium"
                             : "text-[#1E293B] hover:bg-[#F8FAFC]"
                         }`}
                       >
-                        <span>{d}</span>
-                        {isSelected && <Check className="h-4 w-4 text-[#1D4ED8]" />}
+                        <span className="pr-2">{d}</span>
+                        {isSelected && <Check className="h-4 w-4 shrink-0 text-[#1D4ED8]" />}
                       </button>
                     );
                   })}
