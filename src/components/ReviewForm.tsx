@@ -987,30 +987,28 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               <X className="h-5 w-5" />
             </button>
 
-            {/* Header Modal */}
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#EF4444]">
-                <AlertCircle className="h-6 w-6 text-[#EF4444]" />
+            {/* Header Modal (Tengah Atas) */}
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#EF4444] mb-3.5 shadow-xs">
+                <AlertCircle className="h-7 w-7 text-[#EF4444]" />
               </div>
-              <div className="flex-1 min-w-0 pr-4">
-                <h3
-                  id="modal-server-error-title"
-                  className="text-base sm:text-lg font-display font-bold text-[#0F172A] leading-snug"
-                >
-                  Periksa data Anda:
-                </h3>
-                <p className="text-xs sm:text-sm text-[#475569] mt-2 font-body leading-relaxed">
-                  {errorMessage}
-                </p>
-              </div>
+              <h3
+                id="modal-server-error-title"
+                className="text-base sm:text-lg font-display font-bold text-[#0F172A] leading-snug"
+              >
+                Periksa data Anda:
+              </h3>
+              <p className="text-xs sm:text-sm text-[#475569] mt-2 font-body leading-relaxed max-w-sm mx-auto">
+                {errorMessage}
+              </p>
             </div>
 
-            {/* Tombol Aksi */}
-            <div className="mt-6 pt-4 border-t border-[#F1F5F9] flex justify-end">
+            {/* Tombol Aksi (Tengah Bawah) */}
+            <div className="mt-6 pt-4 border-t border-[#F1F5F9] flex justify-center">
               <button
                 type="button"
                 onClick={() => setErrorMessage(null)}
-                className="w-full sm:w-auto min-w-[120px] h-11 px-6 rounded-[14px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-display font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto min-w-[140px] h-11 px-8 rounded-[14px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-display font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Mengerti</span>
               </button>
