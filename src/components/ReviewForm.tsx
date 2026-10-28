@@ -182,7 +182,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       )}
 
       {/* SECTION 1: Identitas Mahasiswa */}
-      <div className="skylearn-card p-6 sm:p-7">
+      <div className="skylearn-card p-6 sm:p-7 relative z-10">
         <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             1
@@ -224,7 +224,11 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       </div>
 
       {/* SECTION 2: Informasi Magang */}
-      <div className="skylearn-card p-6 sm:p-7">
+      <div
+        className={`skylearn-card p-6 sm:p-7 relative transition-all ${
+          isDropdownOpen || isPeriodOpen || isDivisionOpen ? "z-30" : "z-20"
+        }`}
+      >
         <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             2
@@ -243,7 +247,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
             </label>
 
             {/* Unified Searchable Combobox (Gabungan Search & Select) */}
-            <div className="relative" ref={dropdownRef}>
+            <div className="relative z-20" ref={dropdownRef}>
               <div className="relative flex items-center">
                 <input
                   id="industry"
@@ -471,9 +475,9 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
           </div>
 
           {/* Periode Magang & Bidang/Divisi */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 relative z-10">
             {/* Periode Magang */}
-            <div className="relative" ref={periodRef}>
+            <div className={`relative ${isPeriodOpen ? "z-30" : "z-10"}`} ref={periodRef}>
               <label htmlFor="period-button" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#3B82F6]" />
                 Periode Magang <span className="text-[#F87171]">*</span>
@@ -499,7 +503,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               </button>
 
               {isPeriodOpen && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-xl z-40 py-1.5 divide-y divide-[#F1F5F9] animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-xl z-50 py-1.5 divide-y divide-[#F1F5F9] animate-in fade-in zoom-in-95 duration-150">
                   {periods.map((p) => {
                     const isSelected = period === p;
                     return (
@@ -526,7 +530,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
             </div>
 
             {/* Divisi / Posisi Magang */}
-            <div className="relative" ref={divisionRef}>
+            <div className={`relative ${isDivisionOpen ? "z-30" : "z-10"}`} ref={divisionRef}>
               <label htmlFor="division-button" className="block text-sm font-display font-bold text-[#0F172A] mb-2 flex items-center gap-2">
                 <Briefcase className="h-4 w-4 text-[#3B82F6]" />
                 Divisi / Posisi Magang <span className="text-[#F87171]">*</span>
@@ -552,7 +556,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               </button>
 
               {isDivisionOpen && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-xl z-40 py-1.5 divide-y divide-[#F1F5F9] animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-xl z-50 py-1.5 divide-y divide-[#F1F5F9] animate-in fade-in zoom-in-95 duration-150">
                   {divisions.map((d) => {
                     const isSelected = division === d;
                     return (
@@ -605,7 +609,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       </div>
 
       {/* SECTION 3: Ulasan Pengalaman (PRD v1.5 Seksi 10) */}
-      <div className="skylearn-card p-6 sm:p-7">
+      <div className="skylearn-card p-6 sm:p-7 relative z-10">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
           <div className="flex items-center gap-3">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
@@ -671,7 +675,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       </div>
 
       {/* SECTION 4: Rating Kepuasan Pengalaman Magang (PRD v1.5 Seksi 9) */}
-      <div className="skylearn-card p-6 sm:p-7">
+      <div className="skylearn-card p-6 sm:p-7 relative z-0">
         <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-3.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             4
@@ -758,7 +762,7 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
       </div>
 
       {/* SECTION 5: Pernyataan Kejujuran (PRD v1.5 Seksi 9 & 13) */}
-      <div className="skylearn-card p-5 sm:p-6">
+      <div className="skylearn-card p-5 sm:p-6 relative z-0">
         <label className="flex items-start sm:items-center gap-3 cursor-pointer select-none">
           <input
             type="checkbox"

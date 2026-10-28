@@ -1,6 +1,20 @@
 import type { Metadata } from "next";
-import { Nunito, Atkinson_Hyperlegible } from "next/font/google";
+import { Nunito, Atkinson_Hyperlegible, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({
+  variable: "--font-editorial",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  style: ["italic", "normal"],
+  display: "swap",
+});
 
 const nunito = Nunito({
   variable: "--font-display",
@@ -30,7 +44,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${nunito.variable} ${atkinson.variable} h-full antialiased`}
+      className={`${inter.variable} ${playfair.variable} ${nunito.variable} ${atkinson.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#0F172A] font-body selection:bg-[#3B82F6] selection:text-white">
         {children}
