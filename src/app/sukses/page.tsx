@@ -5,7 +5,7 @@ import Link from "next/link";
 import confetti from "canvas-confetti";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { CheckCircle2, ArrowRight, RotateCcw, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
+import { CheckCircle2, ArrowRight, RotateCcw, HeartHandshake, Sparkles } from "lucide-react";
 
 export default function SuksesPage() {
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function SuksesPage() {
       <main className="flex-1 flex items-center justify-center px-5 py-16 bg-[#F8FAFC]/50">
         <div className="mx-auto max-w-lg w-full text-center">
           {/* Skylearn Large Panel (28px radius, soft elevation) */}
-          <div className="rounded-[28px] border border-[#E2E8F0] bg-white p-8 sm:p-10 shadow-lg shadow-[#0F172A]/5">
+          <div className="rounded-[28px] border border-[#E2E8F0] bg-white p-6 sm:p-10 shadow-lg shadow-[#0F172A]/5">
             {/* Success Leaf Icon Container */}
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[24px] bg-[#DCFCE7] text-[#16A34A] shadow-md shadow-[#22C55E]/15">
               <CheckCircle2 className="h-11 w-11" />
@@ -64,21 +64,11 @@ export default function SuksesPage() {
               Pengalaman berharga yang kamu bagikan telah berhasil dicatat untuk mendukung evaluasi industri mitra dan referensi magang mahasiswa JTI Polinema.
             </p>
 
-            <div className="mt-6 rounded-[18px] border border-[#BBF7D0] bg-[#DCFCE7]/70 p-4 text-xs text-[#16A34A] text-left flex items-start gap-3">
-              <ShieldCheck className="h-5 w-5 text-[#16A34A] shrink-0 mt-0.5" />
-              <div>
-                <span className="font-display font-bold text-sm text-[#14532D]">Privasimu Tetap Terjaga</span>
-                <p className="mt-0.5 text-xs text-[#166534] font-body">
-                  NIM kamu tersimpan aman sebagai identifier validasi internal dan tidak akan pernah ditampilkan pada publik.
-                </p>
-              </div>
-            </div>
-
             {/* Opsi Pengisian Tambahan Sesuai PRD Seksi 6 */}
             <div className="mt-8 border-t border-[#E2E8F0] pt-6">
-              <p className="text-sm font-display font-bold text-[#0F172A] mb-3 flex items-center justify-center gap-2">
-                <HeartHandshake className="h-4 w-4 text-[#3B82F6]" />
-                Punya pengalaman magang di industri lain?
+              <p className="text-center text-xs sm:text-sm font-display font-bold text-[#0F172A] mb-4 leading-snug">
+                <HeartHandshake className="h-4 w-4 text-[#3B82F6] inline-block mr-1.5 -mt-0.5 align-middle" />
+                <span className="align-middle">Punya pengalaman magang di industri lain?</span>
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
