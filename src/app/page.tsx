@@ -56,11 +56,6 @@ export default function HomePage() {
               <span>Tulis ulasan sekarang</span>
             </Link>
           </div>
-
-          {/* Subtle Bottom Note (Gaya Footer Note Referensi) */}
-          <div className="mt-8 sm:mt-12 text-xs text-slate-400 font-normal tracking-wide">
-            Hanya 3–5 Menit · Anonim & Aman · Tanpa Perlu Login
-          </div>
         </div>
       </section>
 
