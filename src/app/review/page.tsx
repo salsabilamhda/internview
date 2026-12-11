@@ -36,7 +36,7 @@ export default async function ReviewPage() {
               Form Pengalaman Magang
             </h1>
             <p className="text-xs sm:text-sm text-[#64748B] mt-1 font-body">
-              Lengkapi data berikut untuk membagikan pengalaman magangmu secara anonim.
+              Lengkapi data berikut untuk membagikan pengalaman magangmu.
             </p>
           </div>
 
