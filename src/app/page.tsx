@@ -138,7 +138,7 @@ export default function HomePage() {
                 Privasi Terlindungi
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed font-body">
-                NIM Anda hanya digunakan untuk verifikasi sistem agar tidak duplikat dan tidak pernah dipublikasikan.
+                NIM hanya digunakan untuk validasi anti-spam dan tidak akan ditampilkan ke publik maupun perusahaan.
               </p>
             </div>
           </div>

@@ -256,22 +256,22 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-6">
-      {/* SECTION 1: Identitas Mahasiswa */}
+      {/* SECTION 1: Nomor Induk Mahasiswa */}
       <div className="skylearn-card p-6 sm:p-7 relative z-10">
         <div className="flex items-center gap-2.5 sm:gap-3 border-b border-[#E2E8F0] pb-3.5">
           <span className="flex h-7 w-7 shrink-0 aspect-square items-center justify-center rounded-full bg-[#DBEAFE] font-display font-bold text-xs text-[#1D4ED8]">
             1
           </span>
-          <h2 className="text-base sm:text-lg font-display font-bold text-[#0F172A]">
-            Identitas Mahasiswa
-          </h2>
+          <label
+            htmlFor="nim"
+            className="text-base sm:text-lg font-display font-bold text-[#0F172A] cursor-pointer"
+          >
+            Nomor Induk Mahasiswa (NIM) <span className="text-[#F87171]">*</span>
+          </label>
         </div>
 
         <div className="mt-5 space-y-4">
           <div>
-            <label htmlFor="nim" className="block text-sm font-display font-bold text-[#0F172A] mb-1.5">
-              Nomor Induk Mahasiswa (NIM) <span className="text-[#F87171]">*</span>
-            </label>
             <input
               id="nim"
               type="text"
@@ -294,6 +294,14 @@ export default function ReviewForm({ industries, periods, divisions }: ReviewFor
               placeholder="Masukkan NIM..."
               className="skylearn-input h-12 text-base placeholder:text-[#94A3B8]"
             />
+
+            {/* Catatan Penjelas Privasi & Fungsi NIM */}
+            <div className="mt-2.5 flex items-center gap-2 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5 text-xs text-[#475569] font-body leading-relaxed">
+              <ShieldCheck className="h-4 w-4 text-[#2563EB] shrink-0" />
+              <p>
+                NIM hanya digunakan untuk validasi anti-spam dan tidak akan ditampilkan ke publik maupun perusahaan.
+              </p>
+            </div>
           </div>
         </div>
       </div>
